@@ -1649,7 +1649,7 @@ Animator:
   m_Controller: {fileID: 9100000, guid: 28c0c21b9b9a9e04984778037fb65700, type: 2}
   m_CullingMode: 0
   m_UpdateMode: 0
-  m_ApplyRootMotion: 0
+  m_ApplyRootMotion: 1
   m_LinearVelocityBlending: 0
   m_StabilizeFeet: 0
   m_AnimatePhysics: 0
@@ -2276,6 +2276,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: -15
       objectReference: {fileID: 0}
+    - target: {fileID: 5113882214475863679, guid: 30a17acd4a5dca84fb921de134efd015, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0.5290003
+      objectReference: {fileID: 0}
     - target: {fileID: 5432383487293361369, guid: 30a17acd4a5dca84fb921de134efd015, type: 3}
       propertyPath: m_LocalPosition.x
       value: 9.67375
@@ -2315,6 +2319,14 @@ PrefabInstance:
     - target: {fileID: 5432383487293361369, guid: 30a17acd4a5dca84fb921de134efd015, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6871459807236733195, guid: 30a17acd4a5dca84fb921de134efd015, type: 3}
+      propertyPath: m_StoppingDistance
+      value: 2.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 8587035265342666587, guid: 30a17acd4a5dca84fb921de134efd015, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -0.5209999
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -2672,10 +2684,10 @@ SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
   - {fileID: 2114283753834967213}
-  - {fileID: 2084445384}
   - {fileID: 60889539378096550}
   - {fileID: 7288094137546172433}
   - {fileID: 5393215579111688471}
   - {fileID: 746329221}
   - {fileID: 1943901572}
+  - {fileID: 2084445384}
   - {fileID: 790579451455161598}
