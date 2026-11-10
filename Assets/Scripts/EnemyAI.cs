@@ -1,59 +1,66 @@
 using UnityEngine;
 using UnityEngine.AI;
 
+// Foundation: Week 12 EnemyAI tutorial; animation calls: Week 13 tutorial.
 public class EnemyAI : MonoBehaviour
 {
     [SerializeField] Transform target;
-
     [SerializeField] float chaseRange = 5.0f;
 
     float distanceToTarget = Mathf.Infinity;
-
     private bool isProvoked = false;
-
     NavMeshAgent nma;
+    TVHeadEnemyBehavior tvHeadBehavior;
 
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
         nma = GetComponent<NavMeshAgent>();
+        tvHeadBehavior = GetComponent<TVHeadEnemyBehavior>();
     }
 
-    // Update is called once per frame
     void Update()
     {
-        distanceToTarget = Vector3.Distance(target.position,transform.position);
+        // Small setup safeguard; the tracking logic below follows the class example.
+        if (target == null || nma == null || !nma.isActiveAndEnabled || !nma.isOnNavMesh)
+            return;
 
-        if(isProvoked)
+        distanceToTarget = Vector3.Distance(target.position, transform.position);
+
+        // Optional TVHead extension: the class example keeps its original behavior.
+        if (tvHeadBehavior != null && tvHeadBehavior.isActiveAndEnabled)
         {
-            EngageTarget(); 
+            bool engage = tvHeadBehavior.Tick(target, chaseRange, distanceToTarget, nma);
+            isProvoked = tvHeadBehavior.IsProvoked;
+            if (engage) EngageTarget();
+            return;
         }
-        else if(distanceToTarget <= chaseRange)
+
+        if (isProvoked)
+        {
+            EngageTarget();
+        }
+        else if (distanceToTarget <= chaseRange)
         {
             isProvoked = true;
         }
-
     }
 
     private void EngageTarget()
     {
-        if(distanceToTarget >=nma.stoppingDistance)
+        if (distanceToTarget >= nma.stoppingDistance)
         {
             ChaseTarget();
         }
-        if(distanceToTarget <=nma.stoppingDistance)
+        if (distanceToTarget <= nma.stoppingDistance)
         {
             AttackTarget();
         }
     }
 
-
     private void ChaseTarget()
     {
         GetComponent<Animator>().SetBool("attack", false);
-
         GetComponent<Animator>().SetTrigger("run");
-
         nma.SetDestination(target.position);
     }
 
@@ -61,16 +68,13 @@ public class EnemyAI : MonoBehaviour
     {
         GetComponent<Animator>().SetBool("attack", true);
 
-        //temp for now to show that the enemy is attacking
-        print(name + " is attacking " + target.name);
+        // Temporary attack check from the tutorial; uncomment when debugging.
+        // print(name + " is attacking " + target.name);
     }
 
-
-
-      void OnDrawGizmosSelected()
+    void OnDrawGizmosSelected()
     {
-        //Display the chase radius when selected
-        Gizmos.color = Color.red; //Choose a color
+        Gizmos.color = Color.red;
         Gizmos.DrawWireSphere(transform.position, chaseRange);
     }
 }
