@@ -11,11 +11,16 @@ public class EnemyAI : MonoBehaviour
     private bool isProvoked = false;
     NavMeshAgent nma;
     TVHeadEnemyBehavior tvHeadBehavior;
+    PlayerHealth playerHealth;
+    [SerializeField] int attackDamage = 15;
+    [SerializeField] float attackCooldown = 1.25f;
+    float nextAttackTime;
 
     void Start()
     {
         nma = GetComponent<NavMeshAgent>();
         tvHeadBehavior = GetComponent<TVHeadEnemyBehavior>();
+        if (target) playerHealth = target.GetComponent<PlayerHealth>();
     }
 
     void Update()
@@ -67,6 +72,11 @@ public class EnemyAI : MonoBehaviour
     private void AttackTarget()
     {
         GetComponent<Animator>().SetBool("attack", true);
+        if (playerHealth && Time.time >= nextAttackTime)
+        {
+            nextAttackTime = Time.time + attackCooldown;
+            playerHealth.Damage(attackDamage);
+        }
 
         // Temporary attack check from the tutorial; uncomment when debugging.
         // print(name + " is attacking " + target.name);

@@ -16,7 +16,10 @@ public static class TVHeadEnemySetup
     public static void Build()
     {
         if (AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath) != null)
-            throw new InvalidOperationException("TVHead_enemy already exists; refusing to overwrite it.");
+        {
+            GameSystemsInstaller.Build();
+            return;
+        }
         if (!AssetDatabase.IsValidFolder(Output))
             AssetDatabase.CreateFolder("Assets/Animations", "TVHeadEnemy");
 

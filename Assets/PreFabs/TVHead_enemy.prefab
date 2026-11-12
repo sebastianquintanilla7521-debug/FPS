@@ -80,6 +80,7 @@ GameObject:
   - component: {fileID: 1533628399766901597}
   - component: {fileID: 4955107605648195304}
   - component: {fileID: 903076797597234123}
+  - component: {fileID: 2897005923635401455}
   m_Layer: 0
   m_Name: TVHead_enemy
   m_TagString: Untagged
@@ -184,6 +185,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EnemyAI
   target: {fileID: 0}
   chaseRange: 5
+  attackDamage: 15
+  attackCooldown: 1.25
 --- !u!114 &1533628399766901597
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -278,6 +281,21 @@ MonoBehaviour:
   searchLoop:
     speed: 1
     playUntil: 1
+--- !u!114 &2897005923635401455
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 165958629837198900}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aad22feb9088d59468708d3c49df9767, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyHealth
+  maxHealth: 60
+  batteryDropChance: 0.35
+  batteryPickupPrefab: {fileID: 3137352649737736219, guid: 1d01e05cfb86813469936827b3b91b70, type: 3}
 --- !u!1 &239008522549763770
 GameObject:
   m_ObjectHideFlags: 0
