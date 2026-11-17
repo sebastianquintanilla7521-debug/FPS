@@ -20,8 +20,23 @@ public class EnemyAI : MonoBehaviour
     {
         nma = GetComponent<NavMeshAgent>();
         tvHeadBehavior = GetComponent<TVHeadEnemyBehavior>();
-        if (target) playerHealth = target.GetComponent<PlayerHealth>();
+        ResolvePlayerHealth();
     }
+
+    public void SetTarget(Transform newTarget)
+    {
+        target = newTarget;
+        ResolvePlayerHealth();
+    }
+
+    void ResolvePlayerHealth()
+    {
+        playerHealth = target ? target.GetComponent<PlayerHealth>() : null;
+        if (!playerHealth && target) playerHealth = target.GetComponentInParent<PlayerHealth>();
+        if (!playerHealth && target) playerHealth = target.GetComponentInChildren<PlayerHealth>(true);
+    }
+
+    public void SetChaseRange(float range) => chaseRange = Mathf.Max(0f, range);
 
     void Update()
     {

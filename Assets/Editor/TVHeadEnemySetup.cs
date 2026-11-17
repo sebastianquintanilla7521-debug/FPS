@@ -158,6 +158,12 @@ public static class TVHeadEnemySetup
                 "TVHead_SearchStart", false, root.transform);
             var searchLoop = CopyClip(LoadClip(Source + "TV_RobotMaster_Animation_Walking_Searching_looping.fbx"),
                 "TVHead_SearchLoop", false, root.transform);
+            var deathForward = CopyClip(LoadClip(Source + "TV_RobotMaster_Animation_Dying_Fallingfoward.fbx"),
+                "TVHead_DeathForward", false, root.transform);
+            var deathBackward = CopyClip(LoadClip(Source + "TV_RobotMaster_Animation_Dying_FallingBackward.fbx"),
+                "TVHead_DeathBackward", false, root.transform);
+            SetLoop(deathForward, false);
+            SetLoop(deathBackward, false);
             var idle = AssetDatabase.LoadAssetAtPath<AnimationClip>(Output + "/TVHead_Idle.anim");
             var run = AssetDatabase.LoadAssetAtPath<AnimationClip>(Output + "/TVHead_Run.anim");
             var controller = AssetDatabase.LoadAssetAtPath<AnimatorController>(Output + "/TVHead_enemy.controller");
@@ -182,6 +188,10 @@ public static class TVHeadEnemySetup
             AddBehaviorState(machine, "AttackLeft", left, 3, 5, "attackSide", -1);
             AddBehaviorState(machine, "SearchStart", searchStart, 4, 6);
             AddBehaviorState(machine, "SearchLoop", searchLoop, 5, 7);
+            var deathForwardState = machine.AddState("DeathForward", new Vector3(850, 360));
+            deathForwardState.motion = deathForward;
+            var deathBackwardState = machine.AddState("DeathBackward", new Vector3(850, 480));
+            deathBackwardState.motion = deathBackward;
             EditorUtility.SetDirty(controller);
             root.GetComponent<Animator>().runtimeAnimatorController = controller;
             var behavior = root.GetComponent<TVHeadEnemyBehavior>();
@@ -195,24 +205,38 @@ public static class TVHeadEnemySetup
             var hips = root.transform.Find("Visual/SmartRigArmature/mixamorig:Hips");
             serialized.FindProperty("hipsForwardAxis").vector3Value = hips.InverseTransformDirection(root.transform.forward);
             serialized.ApplyModifiedPropertiesWithoutUndo();
+            var deathAnimation = root.GetComponent<TVHeadDeathAnimation>();
+            if (!deathAnimation) deathAnimation = root.AddComponent<TVHeadDeathAnimation>();
+            var deathSerialized = new SerializedObject(deathAnimation);
+            deathSerialized.FindProperty("hitFromFrontClip").objectReferenceValue = deathBackward;
+            deathSerialized.FindProperty("hitFromBackClip").objectReferenceValue = deathForward;
+            deathSerialized.ApplyModifiedPropertiesWithoutUndo();
             GroundVisual(root, idle);
-            foreach (var clip in new[] { idle, run, left, right, turnRight, turnLeft, searchStart, searchLoop })
+            foreach (var clip in new[] { idle, run, left, right, turnRight, turnLeft, searchStart, searchLoop, deathForward, deathBackward })
                 GroundClip(root, clip);
             idle.SampleAnimation(root, 0f);
             var grounding = root.GetComponent<TVHeadGrounding>();
             if (grounding == null) grounding = root.AddComponent<TVHeadGrounding>();
             root.GetComponent<NavMeshAgent>().baseOffset = 0f;
             ValidateInPlaceRun(root, run);
-            foreach (var clip in new[] { left, right, turnRight, turnLeft, searchStart, searchLoop, idle, run })
+            foreach (var clip in new[] { left, right, turnRight, turnLeft, searchStart, searchLoop, idle, run, deathForward, deathBackward })
                 foreach (var binding in AnimationUtility.GetCurveBindings(clip))
                     if (root.transform.Find(binding.path) == null)
                         throw new InvalidOperationException("Animation bone missing: " + binding.path);
             InstallTuning(root, controller);
             PrefabUtility.SaveAsPrefabAsset(root, PrefabPath);
             AssetDatabase.SaveAssets();
-            Debug.Log("TVHEAD_BEHAVIOR_CONFIGURED: 8 states, left/right attacks and mirrored aggro turns, in-place search clips, 60-second search, movement-gated search animation, authored turn heading transfer and rear double turns, movement-matched search playback, per-clip foot contact and floor compensation. Class EnemyAI component preserved.");
+            Debug.Log("TVHEAD_BEHAVIOR_CONFIGURED: 10 states including directional death clips, left/right attacks and mirrored aggro turns, in-place search clips, 60-second search, movement-gated search animation, authored turn heading transfer and rear double turns, movement-matched search playback, per-clip foot contact and floor compensation. Class EnemyAI component preserved.");
         }
         finally { PrefabUtility.UnloadPrefabContents(root); }
+    }
+
+    static void SetLoop(AnimationClip clip, bool loop)
+    {
+        var settings = AnimationUtility.GetAnimationClipSettings(clip);
+        settings.loopTime = loop;
+        AnimationUtility.SetAnimationClipSettings(clip, settings);
+        EditorUtility.SetDirty(clip);
     }
 
     [MenuItem("Tools/Enemies/Install TVHead Tuning Sliders %#&y")]
@@ -265,7 +289,9 @@ public static class TVHeadEnemySetup
         }
         var transition = machine.AddAnyStateTransition(state);
         transition.hasExitTime = false;
-        transition.duration = mode == 2 ? 0.18f : 0.1f;
+        // Short crossfades make motion changes read as blends instead of pose snaps.
+        // Keep arm attacks slightly quicker so their hit timing still feels responsive.
+        transition.duration = mode == 3 ? 0.16f : 0.22f;
         transition.canTransitionToSelf = false;
         transition.AddCondition(AnimatorConditionMode.Equals, mode, "behaviorMode");
         if (sideParameter != null) transition.AddCondition(AnimatorConditionMode.Equals, side, sideParameter);
@@ -277,7 +303,7 @@ public static class TVHeadEnemySetup
             {
                 var pause = machine.AddAnyStateTransition(state);
                 pause.hasExitTime = false;
-                pause.duration = 0.15f;
+                pause.duration = 0.2f;
                 pause.canTransitionToSelf = false;
                 pause.AddCondition(AnimatorConditionMode.Equals, searchMode, "behaviorMode");
                 pause.AddCondition(AnimatorConditionMode.IfNot, 0, "searchMoving");
@@ -590,7 +616,7 @@ public static class TVHeadEnemySetup
     {
         var transition = from.AddTransition(to);
         transition.hasExitTime = false;
-        transition.duration = 0.15f;
+        transition.duration = 0.22f;
         transition.AddCondition(condition, 0f, parameter);
     }
 }

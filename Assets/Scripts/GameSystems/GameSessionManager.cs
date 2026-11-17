@@ -37,7 +37,7 @@ public class GameSessionManager : MonoBehaviour
     }
     void FindPlayer(){var go=GameObject.FindGameObjectWithTag("Player");if(go){player=go.transform;health=go.GetComponent<PlayerHealth>();inventory=go.GetComponent<GameInventory>();flashlight=go.GetComponentInChildren<FlashlightSystem>();}}
     void ApplyMenuState(){Time.timeScale=menuOpen?0:1;Cursor.lockState=menuOpen?CursorLockMode.None:CursorLockMode.Locked;Cursor.visible=menuOpen;}
-    void Assign(string name,Key key){switch(name){case"Interact":GameBindings.Interact=key;break;case"Flashlight":GameBindings.Flashlight=key;break;case"Inventory":GameBindings.Inventory=key;break;case"Pause":GameBindings.Pause=key;break;case"Reload":GameBindings.Reload=key;break;case"Sprint":GameBindings.Sprint=key;break;case"Jump":GameBindings.Jump=key;break;case"Crouch":GameBindings.Crouch=key;break;case"Forward":GameBindings.Forward=key;break;case"Backward":GameBindings.Backward=key;break;case"Left":GameBindings.Left=key;break;case"Right":GameBindings.Right=key;break;}}
+    void Assign(string name,Key key){switch(name){case"Interact":GameBindings.Interact=key;break;case"Flashlight":GameBindings.Flashlight=key;break;case"Inventory":GameBindings.Inventory=key;break;case"Pause":GameBindings.Pause=key;break;case"Reload":GameBindings.Reload=key;break;case"Sprint":GameBindings.Sprint=key;break;case"Jump":GameBindings.Jump=key;break;case"Crouch":GameBindings.Crouch=key;break;case"Forward":GameBindings.Forward=key;break;case"Backward":GameBindings.Backward=key;break;case"Left":GameBindings.Left=key;break;case"Right":GameBindings.Right=key;break;case"Weapon1":GameBindings.Weapon1=key;break;case"Weapon2":GameBindings.Weapon2=key;break;}}
 
     void OnGUI()
     {
@@ -50,10 +50,13 @@ public class GameSessionManager : MonoBehaviour
         DrawPanel(new Rect(24,24,300,92),new Color(.035f,.045f,.055f,.9f));
         GUI.color=new Color(.92f,.91f,.84f); GUI.Label(new Rect(42,34,255,26),$"VITALS   {(health?health.Current:100)} / {(health?health.Maximum:100)}",Style(16,TextAnchor.MiddleLeft,true));
         DrawBar(new Rect(42,66,260,15),health?(float)health.Current/health.Maximum:1,new Color(.77f,.18f,.12f));
-        float charge=flashlight?flashlight.Charge:0, max=flashlight?flashlight.MaxCharge:1;
-        DrawPanel(new Rect(24,Screen.height-82,300,56),new Color(.035f,.045f,.055f,.9f));
-        GUI.color=new Color(.92f,.91f,.84f);GUI.Label(new Rect(42,Screen.height-74,112,38),$"FLASHLIGHT  {Mathf.CeilToInt(charge)}s",Style(14,TextAnchor.MiddleLeft,true));
-        DrawBar(new Rect(168,Screen.height-60,135,15),max>0?charge/max:0,new Color(.94f,.71f,.23f));
+        if(flashlight && flashlight.IsOwned)
+        {
+            float charge=flashlight.Charge, max=flashlight.MaxCharge;
+            DrawPanel(new Rect(24,Screen.height-82,300,56),new Color(.035f,.045f,.055f,.9f));
+            GUI.color=new Color(.92f,.91f,.84f);GUI.Label(new Rect(42,Screen.height-74,112,38),$"FLASHLIGHT  {Mathf.CeilToInt(charge)}s",Style(14,TextAnchor.MiddleLeft,true));
+            DrawBar(new Rect(168,Screen.height-60,135,15),max>0?charge/max:0,new Color(.94f,.71f,.23f));
+        }
         GUI.color=Color.white; GUI.Label(new Rect(Screen.width/2-160,Screen.height-105,320,34),$"[{GameBindings.InteractLabel}]  INTERACT",Style(17,TextAnchor.MiddleCenter,true));
     }
     void DrawMenuBackdrop(){GUI.color=new Color(.012f,.018f,.025f,.88f);GUI.DrawTexture(new Rect(0,0,Screen.width,Screen.height),Texture2D.whiteTexture);GUI.color=Color.white;}
@@ -99,8 +102,8 @@ public class GameSessionManager : MonoBehaviour
     void DrawSettings(Rect r)
     {
         GUI.Label(new Rect(r.x,r.y,r.width,38),"CONTROLS",Style(21,TextAnchor.MiddleLeft,true));
-        string[] names={"Interact","Flashlight","Inventory","Pause","Reload","Sprint","Jump","Crouch","Forward","Backward","Left","Right"};
-        Key[] values={GameBindings.Interact,GameBindings.Flashlight,GameBindings.Inventory,GameBindings.Pause,GameBindings.Reload,GameBindings.Sprint,GameBindings.Jump,GameBindings.Crouch,GameBindings.Forward,GameBindings.Backward,GameBindings.Left,GameBindings.Right};
+        string[] names={"Interact","Flashlight","Inventory","Pause","Reload","Weapon1","Weapon2","Sprint","Jump","Crouch","Forward","Backward","Left","Right"};
+        Key[] values={GameBindings.Interact,GameBindings.Flashlight,GameBindings.Inventory,GameBindings.Pause,GameBindings.Reload,GameBindings.Weapon1,GameBindings.Weapon2,GameBindings.Sprint,GameBindings.Jump,GameBindings.Crouch,GameBindings.Forward,GameBindings.Backward,GameBindings.Left,GameBindings.Right};
         float rowH=34;for(int i=0;i<names.Length;i++){float y=r.y+48+i*rowH;GUI.color=new Color(.10f,.13f,.14f);GUI.DrawTexture(new Rect(r.x,y,r.width,rowH-3),Texture2D.whiteTexture);GUI.color=new Color(.84f,.86f,.80f);GUI.Label(new Rect(r.x+12,y,r.width*.55f,rowH-3),names[i],Style(13,TextAnchor.MiddleLeft,false));GUI.color=new Color(.95f,.73f,.35f);if(GUI.Button(new Rect(r.x+r.width-170,y+2,155,rowH-7),rebinding==names[i]?"PRESS KEY":values[i].ToString(),Style(12,TextAnchor.MiddleCenter,true)))rebinding=names[i];GUI.color=Color.white;}
         GUI.color=new Color(.68f,.72f,.71f);GUI.Label(new Rect(r.x,r.yMax-32,r.width,25),"FIRE / SCOPE: LEFT / RIGHT MOUSE BUTTON",Style(11,TextAnchor.MiddleLeft,false));GUI.color=Color.white;
     }

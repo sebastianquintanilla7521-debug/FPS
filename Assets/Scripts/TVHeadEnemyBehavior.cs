@@ -23,7 +23,7 @@ public class TVHeadEnemyBehavior : MonoBehaviour
     [SerializeField, Range(90f, 180f), Tooltip("Players beyond this angle trigger two consecutive turn clips.")]
     float rearAggroAngle = 135f;
     [SerializeField, Min(0f), Tooltip("Seconds of pose blending at the turn/run or turn/turn handoff.")]
-    float turnHandoffBlend = 0.18f;
+    float turnHandoffBlend = 0.22f;
     [SerializeField, Tooltip("Calibrated from the running pose by the setup tool.")]
     Vector3 hipsForwardAxis = Vector3.forward;
     [Header("Search animation speed")]
@@ -263,7 +263,7 @@ public class TVHeadEnemyBehavior : MonoBehaviour
         animator.SetInteger(Side, attackSide);
         // Restart the selected swing at its boundary, never halfway through a strike.
         if (State == BehaviorState.Attacking)
-            animator.CrossFadeInFixedTime(attackSide < 0 ? "AttackLeft" : "AttackRight", 0.08f, 0, 0f);
+            animator.CrossFadeInFixedTime(attackSide < 0 ? "AttackLeft" : "AttackRight", 0.16f, 0, 0f);
         // Animator normalized time tracks live speed/cutoff edits without stale wall-clock timers.
         nextAttackChoiceAt = float.PositiveInfinity;
     }

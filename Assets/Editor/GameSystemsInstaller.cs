@@ -10,7 +10,7 @@ using UnityEngine.SceneManagement;
 public static class GameSystemsInstaller
 {
     const string Root = "Assets/PreFabs/GameSystems";
-    const int InstallerVersion=5;
+    const int InstallerVersion=6;
     static GameSystemsInstaller() { EditorApplication.delayCall += AutoInstall; }
     static void AutoInstall() { if (!AllPrefabsReady()||EditorPrefs.GetInt("FPSGameSystemsInstallerVersion",0)<InstallerVersion) Build(); }
     [MenuItem("Tools/Game Systems/Build Placeholder Prefabs")]
@@ -19,12 +19,12 @@ public static class GameSystemsInstaller
         EnsureFolder("Assets/PreFabs", "GameSystems");
         EnsureFolder(Root,"Materials");
         AssetDatabase.ImportAsset("Packages/com.unity.render-pipelines.universal/Runtime/Materials/Lit.mat",ImportAssetOptions.ForceUpdate);
-        BuildPlayer(); BuildDoor(); BuildLinkedDoorway(); BuildVent(); BuildPickup("KeyPickup", PickupInteractable.Kind.Key); BuildPickup("ScrewdriverPickup", PickupInteractable.Kind.Screwdriver); BuildPickup("BatteryPickup", PickupInteractable.Kind.Battery); BuildCheckpoint(); BuildRoomPreview(); BuildSessionManager(); BuildEnemy(); BuildSpiderling(); BuildSpider(); BuildPhoneStalker(); BuildEncounterVolume(); BuildRoomMarker(); BuildRoomBlockout(); WriteGuide();
+        BuildShotgunAssets(); BuildPlayer(); BuildDoor(); BuildLinkedDoorway(); BuildVent(); BuildPickup("KeyPickup", PickupInteractable.Kind.Key); BuildPickup("ScrewdriverPickup", PickupInteractable.Kind.Screwdriver); BuildPickup("BatteryPickup", PickupInteractable.Kind.Battery); BuildPickup("ShotgunAmmoPickup", PickupInteractable.Kind.ShotgunAmmo); BuildCheckpoint(); BuildRoomPreview(); BuildSessionManager(); BuildEnemy(); BuildSpiderling(); BuildSpider(); BuildPhoneStalker(); BuildEncounterVolume(); BuildRoomMarker(); BuildRoomBlockout(); WriteGuide();
         AddHealthToExistingEnemy("Assets/PreFabs/Enemy.prefab"); AddHealthToExistingEnemy("Assets/PreFabs/TVHead_enemy.prefab");
         BuildSandboxScene();
         AssetDatabase.SaveAssets(); AssetDatabase.Refresh();EditorPrefs.SetInt("FPSGameSystemsInstallerVersion",InstallerVersion); Debug.Log("Game systems prefabs created in " + Root);
     }
-    static bool AllPrefabsReady() { string[] names={"FPS_PlayerSystems","Door_KeyLocked","LinkedRoomDoorway","Vent_ScrewdriverRequired","KeyPickup","ScrewdriverPickup","BatteryPickup","Checkpoint","RoomPreview_Portal","GameSessionManager","Enemy_Graybox","Enemy_WallSpider","Enemy_Spiderling","Enemy_RotaryStalker","EncounterVolume","RoomMarker","RoomBlockout_10x10"}; foreach(var n in names)if(!AssetDatabase.LoadAssetAtPath<GameObject>(Root+"/"+n+".prefab"))return false;return true; }
+    static bool AllPrefabsReady() { string[] names={"FPS_PlayerSystems","Door_KeyLocked","LinkedRoomDoorway","Vent_ScrewdriverRequired","KeyPickup","ScrewdriverPickup","BatteryPickup","ShotgunAmmoPickup","ShotgunShell_12Gauge","Weapon_Shotgun","Checkpoint","RoomPreview_Portal","GameSessionManager","Enemy_Graybox","Enemy_WallSpider","Enemy_Spiderling","Enemy_RotaryStalker","EncounterVolume","RoomMarker","RoomBlockout_10x10"}; foreach(var n in names)if(!AssetDatabase.LoadAssetAtPath<GameObject>(Root+"/"+n+".prefab"))return false;return true; }
     static void EnsureFolder(string parent, string name) { if (!AssetDatabase.IsValidFolder(parent + "/" + name)) AssetDatabase.CreateFolder(parent, name); }
     static void Save(GameObject go, string name) { PrefabUtility.SaveAsPrefabAsset(go, Root + "/" + name + ".prefab"); Object.DestroyImmediate(go); }
     static GameObject Cube(string name, Vector3 scale, Color color)
@@ -43,11 +43,40 @@ public static class GameSystemsInstaller
         var gun=Cube("Placeholder_Pistol",new Vector3(.16f,.16f,.55f),new Color(.12f,.13f,.15f)); gun.transform.SetParent(cam.transform,false); gun.transform.localPosition=new Vector3(.25f,-.2f,.55f);
         var muzzlePoint=new GameObject("MuzzlePoint").transform;muzzlePoint.SetParent(cam.transform,false);muzzlePoint.localPosition=new Vector3(.25f,-.2f,.88f);
         var muzzleFlashObject=new GameObject("MuzzleFlash");muzzleFlashObject.transform.SetParent(cam.transform,false);muzzleFlashObject.transform.localPosition=muzzlePoint.localPosition;var muzzleLight=muzzleFlashObject.AddComponent<Light>();muzzleLight.type=LightType.Point;muzzleLight.range=2.5f;muzzleLight.intensity=4;muzzleLight.enabled=false;
-        var weaponSo=new SerializedObject(root.GetComponent<WeaponSystem>());weaponSo.FindProperty("muzzle").objectReferenceValue=muzzlePoint;weaponSo.FindProperty("muzzleFlash").objectReferenceValue=muzzleLight;weaponSo.FindProperty("weaponVisual").objectReferenceValue=gun.transform;weaponSo.ApplyModifiedPropertiesWithoutUndo();
+        var shotgunPrefab=AssetDatabase.LoadAssetAtPath<GameObject>(Root+"/Weapon_Shotgun.prefab");
+        if(shotgunPrefab){var shotgun=(GameObject)PrefabUtility.InstantiatePrefab(shotgunPrefab);shotgun.transform.SetParent(cam.transform,false);shotgun.transform.localPosition=new Vector3(.24f,-.22f,.56f);shotgun.transform.localRotation=Quaternion.identity;shotgun.SetActive(false);}
+        var weaponSo=new SerializedObject(root.GetComponent<WeaponSystem>());weaponSo.FindProperty("pistolMuzzle").objectReferenceValue=muzzlePoint;weaponSo.FindProperty("muzzleFlash").objectReferenceValue=muzzleLight;weaponSo.FindProperty("pistolVisual").objectReferenceValue=gun.transform;weaponSo.ApplyModifiedPropertiesWithoutUndo();
         var canvasGo=new GameObject("HUD",typeof(Canvas),typeof(CanvasScaler),typeof(GraphicRaycaster)); var canvas=canvasGo.GetComponent<Canvas>(); canvas.renderMode=RenderMode.ScreenSpaceOverlay; canvasGo.transform.SetParent(root.transform,false);
         var promptGo=new GameObject("InteractionPrompt",typeof(RectTransform),typeof(CanvasRenderer),typeof(Text)); promptGo.transform.SetParent(canvasGo.transform,false); var rt=promptGo.GetComponent<RectTransform>(); rt.anchorMin=new Vector2(.2f,.12f); rt.anchorMax=new Vector2(.8f,.22f); rt.offsetMin=rt.offsetMax=Vector2.zero; var text=promptGo.GetComponent<Text>(); text.font=Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"); if(!text.font)text.font=Resources.GetBuiltinResource<Font>("Arial.ttf"); text.fontSize=24; text.alignment=TextAnchor.MiddleCenter; text.color=Color.white;
         var interactor=root.GetComponent<PlayerInteractor>(); var so=new SerializedObject(interactor); so.FindProperty("viewCamera").objectReferenceValue=camera; so.FindProperty("promptText").objectReferenceValue=text; so.ApplyModifiedPropertiesWithoutUndo(); var motor=root.AddComponent<SimpleFpsMotor>(); var mso=new SerializedObject(motor); mso.FindProperty("cameraPivot").objectReferenceValue=cam.transform; mso.ApplyModifiedPropertiesWithoutUndo();
         Save(root,"FPS_PlayerSystems");
+    }
+    static void BuildShotgunAssets()
+    {
+        var shell=new GameObject("ShotgunShell_12Gauge");
+        var tube=GameObject.CreatePrimitive(PrimitiveType.Cylinder);tube.name="Red Paper Hull";tube.transform.SetParent(shell.transform,false);tube.transform.localScale=new Vector3(.035f,.09f,.035f);tube.GetComponent<Renderer>().sharedMaterial=MaterialAsset("ShotgunShell_Hull",new Color(.48f,.075f,.035f));Object.DestroyImmediate(tube.GetComponent<Collider>());
+        var baseCap=GameObject.CreatePrimitive(PrimitiveType.Cylinder);baseCap.name="Brass Base";baseCap.transform.SetParent(shell.transform,false);baseCap.transform.localPosition=Vector3.down*.085f;baseCap.transform.localScale=new Vector3(.036f,.012f,.036f);baseCap.GetComponent<Renderer>().sharedMaterial=MaterialAsset("ShotgunShell_Brass",new Color(.78f,.52f,.16f));Object.DestroyImmediate(baseCap.GetComponent<Collider>());
+        var shellCollider=shell.AddComponent<CapsuleCollider>();shellCollider.direction=1;shellCollider.radius=.035f;shellCollider.height=.19f;shell.AddComponent<Rigidbody>().mass=.025f;Save(shell,"ShotgunShell_12Gauge");
+
+        var weapon=new GameObject("Weapon_Shotgun");var offset=new GameObject("ModelOffset").transform;offset.SetParent(weapon.transform,false);offset.localRotation=Quaternion.Euler(0,270,0);
+        var shotgunAsset=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Models/shotgun.fbx");
+        Renderer identifiedScreen=null;
+        if(shotgunAsset)
+        {
+            var model=(GameObject)PrefabUtility.InstantiatePrefab(shotgunAsset);model.name="shotgun.fbx (model)";model.transform.SetParent(offset,false);
+            foreach(var renderer in model.GetComponentsInChildren<Renderer>(true))foreach(var material in renderer.sharedMaterials)
+            {
+                if(!material)continue;Debug.Log("Shotgun import material: "+material.name);
+                if(!identifiedScreen&&material.name.ToLowerInvariant().Contains("screen"))identifiedScreen=renderer;
+            }
+            if(!identifiedScreen)Debug.LogWarning("No imported shotgun material named with 'screen' was found. Check the FBX material assignment before relying on the in-model ammo display.");
+        }
+        else Debug.LogWarning("Assets/Models/shotgun.fbx was not found. Weapon_Shotgun will contain anchors only.");
+        var muzzle=new GameObject("ShotgunMuzzlePoint").transform;muzzle.SetParent(weapon.transform,false);muzzle.localPosition=new Vector3(0,0,.85f);
+        var eject=new GameObject("ShellEjectPoint").transform;eject.SetParent(weapon.transform,false);eject.localPosition=new Vector3(.18f,-.02f,.12f);eject.localRotation=Quaternion.Euler(0,0,-20);
+        var screen=weapon.AddComponent<ShotgunAmmoScreen>();if(identifiedScreen){var screenSo=new SerializedObject(screen);screenSo.FindProperty("screenRenderer").objectReferenceValue=identifiedScreen;screenSo.ApplyModifiedPropertiesWithoutUndo();}var view=weapon.AddComponent<ShotgunWeaponView>();
+        var viewSo=new SerializedObject(view);viewSo.FindProperty("muzzlePoint").objectReferenceValue=muzzle;viewSo.FindProperty("shellEjectPoint").objectReferenceValue=eject;viewSo.FindProperty("shellPrefab").objectReferenceValue=AssetDatabase.LoadAssetAtPath<GameObject>(Root+"/ShotgunShell_12Gauge.prefab");viewSo.FindProperty("ammoScreen").objectReferenceValue=screen;viewSo.ApplyModifiedPropertiesWithoutUndo();Save(weapon,"Weapon_Shotgun");
+        Debug.Log("Shotgun prefab built from Assets/Models/shotgun.fbx. Tune its ModelOffset, muzzle, shell eject and screen UV rectangle in the prefab Inspector.");
     }
     static void BuildDoor()
     {
@@ -81,6 +110,17 @@ public static class GameSystemsInstaller
             root.transform.localScale=new Vector3(.34f,.48f,.22f);root.GetComponent<Renderer>().sharedMaterial=MaterialAsset("Battery_Casing",new Color(.12f,.22f,.19f));
             var cap=Cube("Battery_Top",new Vector3(.27f,.08f,.19f),new Color(.76f,.69f,.43f));cap.transform.SetParent(root.transform,false);cap.transform.localPosition=Vector3.up*.28f;
             var label=Cube("Battery_Label",new Vector3(.20f,.12f,.015f),new Color(.84f,.73f,.39f));label.transform.SetParent(root.transform,false);label.transform.localPosition=new Vector3(0,0,-.115f);
+        }
+        if(kind==PickupInteractable.Kind.ShotgunAmmo)
+        {
+            root.transform.localScale=new Vector3(.36f,.2f,.24f);root.GetComponent<Renderer>().sharedMaterial=MaterialAsset("ShotgunAmmo_Carton",new Color(.3f,.16f,.11f));
+            var shellPrefab=AssetDatabase.LoadAssetAtPath<GameObject>(Root+"/ShotgunShell_12Gauge.prefab");
+            for(int i=0;i<3;i++)
+            {
+                var shell=shellPrefab?(GameObject)PrefabUtility.InstantiatePrefab(shellPrefab):GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+                shell.name="Visible Spare Shell";shell.transform.SetParent(root.transform,false);shell.transform.localPosition=new Vector3((i-1)*.12f,.18f,0);shell.transform.localRotation=Quaternion.Euler(0,0,90);shell.transform.localScale=Vector3.one*.55f;
+                var rb=shell.GetComponent<Rigidbody>();if(rb)Object.DestroyImmediate(rb);var col=shell.GetComponent<Collider>();if(col)Object.DestroyImmediate(col);
+            }
         }
         var pickup=root.AddComponent<PickupInteractable>(); var so=new SerializedObject(pickup); so.FindProperty("kind").enumValueIndex=(int)kind; so.ApplyModifiedPropertiesWithoutUndo(); Save(root,name);
     }
@@ -161,6 +201,7 @@ public static class GameSystemsInstaller
     static void WriteGuide()
     {
         File.WriteAllText(Root+"/README.txt", "FPS GAME SYSTEMS PLACEHOLDERS\n\nGenerated prefabs are graybox building blocks. GameSystemsSandbox_Linked.unity demonstrates linked doorways; the earlier GameSystemsSandbox.unity is preserved.\n\nUse FPS_PlayerSystems for the included FPS controls, crouch, flashlight, hitscan pistol, health and inventory. Add GameSessionManager once to each playable scene. Escape opens a unified overlay; Tab opens inventory.\n\nLEVEL BUILDING: Use Tools > Level Design > Create Encounter Volume to place a player-triggered enemy group. Adjust its trigger size, prefabs, initial count, local cap and radius in the Inspector. A scene-wide EnemyPopulationSettings component on GameSessionManager limits active enemies (default 12). Spider broods respect the same global and encounter caps. Use Tools > Level Design > Create 10x10 Graybox Room for a shell with a doorway and editable collision, or Create Room Marker for named room bounds; Validate Selected Scene reports unlinked doors and non-trigger encounter colliders. Select two LinkedRoomDoorway objects and use Auto Align Selected Door Pair to connect them and generate matched arrival anchors; then adjust anchors if your room geometry needs a different exit position.\n\nEnemy_WallSpider is a surface-crawling placeholder with a capped brood and camera-face attack. Enemy_RotaryStalker is a humanoid phone enemy with elastic, telegraphed arm strikes. Swap meshes/materials and tune behaviors in the Inspector. These are prototype AI and need play-mode balancing.\n\nFor connected rooms, pair LinkedRoomDoorway prefabs; set keys, door motion and room preview options in the Inspector. Vent covers open and disable collisions. KeyPickup grants RoomKey; ScrewdriverPickup enables vents. BatteryPickup recharges flashlight. Checkpoints save when triggered.");
+        File.AppendAllText(Root+"/README.txt", "\n\nSHOTGUN: Weapon_Shotgun is included in FPS_PlayerSystems. Select with the configured Weapon2 key (default 2); Weapon1 (default 1) selects the pistol. R reloads. The shotgun uses six hitscan pellets, two tube-loaded shells, and a separate 24-shell reserve. ShotgunAmmoPickup adds eight shells. The ammo digits are drawn across the full UV area of the dedicated `screen` material. Adjust ModelOffset, muzzle point and shell eject point to fit the imported model in the first-person view. Weapons use their assigned materials and normal world-depth testing; close wall clipping can occur.");
     }
     static void BuildSandboxScene()
     {

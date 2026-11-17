@@ -16,6 +16,8 @@ public static class GameBindings
     public static Key Left { get => Read("Left", Key.A); set => Write("Left", value); }
     public static Key Right { get => Read("Right", Key.D); set => Write("Right", value); }
     public static Key Crouch { get => Read("Crouch", Key.LeftCtrl); set => Write("Crouch", value); }
+    public static Key Weapon1 { get => Read("Weapon1", Key.Digit1); set => Write("Weapon1", value); }
+    public static Key Weapon2 { get => Read("Weapon2", Key.Digit2); set => Write("Weapon2", value); }
     public static string Label(Key key) => key.ToString();
     public static string InteractLabel => Label(Interact);
     public static bool Pressed(Key key) => Keyboard.current != null && Keyboard.current[key].wasPressedThisFrame;
