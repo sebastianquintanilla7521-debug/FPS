@@ -76,6 +76,7 @@ public class TVHeadEnemyBehavior : MonoBehaviour
     Vector3 lastKnownPosition;
     int attackSide = 1;
     bool initialized;
+    bool preserveAnimatorStateOnDisable;
     TVHeadAnimationTuning animationTuning;
 
     void Awake() { Initialize(); }
@@ -400,9 +401,17 @@ public class TVHeadEnemyBehavior : MonoBehaviour
         rearTurnSequence = false;
         if (visual != null) visual.localRotation = visualBaseRotation;
         if (grounding != null) grounding.HandoffOffset = Vector3.zero;
+        // Death playback disables behavior updates but must retain the death Animator state.
+        if (preserveAnimatorStateOnDisable) return;
         animator.SetBool(Attack, false);
         searchMoving = false;
         animator.SetBool(SearchMoving, false);
         animator.SetInteger(Mode, 0);
+    }
+
+    public void StopForDeath()
+    {
+        preserveAnimatorStateOnDisable = true;
+        enabled = false;
     }
 }

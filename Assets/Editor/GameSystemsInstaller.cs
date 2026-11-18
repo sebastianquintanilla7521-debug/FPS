@@ -24,6 +24,8 @@ public static class GameSystemsInstaller
         BuildSandboxScene();
         AssetDatabase.SaveAssets(); AssetDatabase.Refresh();EditorPrefs.SetInt("FPSGameSystemsInstallerVersion",InstallerVersion); Debug.Log("Game systems prefabs created in " + Root);
     }
+    [MenuItem("Tools/Game Systems/Build Additional Framework Prefabs")]
+    public static void BuildAdditionalFrameworkPrefabs() => GameFrameworkPrefabBuilder.BuildPrefabs();
     static bool AllPrefabsReady() { string[] names={"FPS_PlayerSystems","Door_KeyLocked","LinkedRoomDoorway","Vent_ScrewdriverRequired","KeyPickup","ScrewdriverPickup","BatteryPickup","ShotgunAmmoPickup","ShotgunShell_12Gauge","Weapon_Shotgun","Checkpoint","RoomPreview_Portal","GameSessionManager","Enemy_Graybox","Enemy_WallSpider","Enemy_Spiderling","Enemy_RotaryStalker","EncounterVolume","RoomMarker","RoomBlockout_10x10"}; foreach(var n in names)if(!AssetDatabase.LoadAssetAtPath<GameObject>(Root+"/"+n+".prefab"))return false;return true; }
     static void EnsureFolder(string parent, string name) { if (!AssetDatabase.IsValidFolder(parent + "/" + name)) AssetDatabase.CreateFolder(parent, name); }
     static void Save(GameObject go, string name) { PrefabUtility.SaveAsPrefabAsset(go, Root + "/" + name + ".prefab"); Object.DestroyImmediate(go); }

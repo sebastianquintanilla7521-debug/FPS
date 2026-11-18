@@ -12,6 +12,7 @@ public class EnemyAI : MonoBehaviour
     NavMeshAgent nma;
     TVHeadEnemyBehavior tvHeadBehavior;
     PlayerHealth playerHealth;
+    EnemyAudioProfile audioProfile;
     [SerializeField] int attackDamage = 15;
     [SerializeField] float attackCooldown = 1.25f;
     float nextAttackTime;
@@ -20,6 +21,7 @@ public class EnemyAI : MonoBehaviour
     {
         nma = GetComponent<NavMeshAgent>();
         tvHeadBehavior = GetComponent<TVHeadEnemyBehavior>();
+        audioProfile = GetComponent<EnemyAudioProfile>();
         ResolvePlayerHealth();
     }
 
@@ -91,6 +93,7 @@ public class EnemyAI : MonoBehaviour
         {
             nextAttackTime = Time.time + attackCooldown;
             playerHealth.Damage(attackDamage);
+            if(audioProfile)audioProfile.PlayAttack();else GameAudioDirector.Play(GameAudioCue.EnemyAttack,transform.position);
         }
 
         // Temporary attack check from the tutorial; uncomment when debugging.

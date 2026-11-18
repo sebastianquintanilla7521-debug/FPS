@@ -6,5 +6,7 @@ public class DoorInteractable : MonoBehaviour, IGameInteractable
     void Update(){if(hinge)hinge.localRotation=Quaternion.Slerp(hinge.localRotation,open?openRotation:closedRotation,Time.deltaTime*animationSpeed);}
     public string Prompt => locked ? "Unlock door" : open ? "Close door" : "Open door";
     public bool CanInteract(GameInventory inventory) => !locked || (inventory && inventory.HasKey(requiredKeyId));
-    public void Interact(GameInventory inventory) { if(locked)locked=false; open=!open; }
+    public void Interact(GameInventory inventory) { if(locked){locked=false;GameAudioDirector.Play(GameAudioCue.KeyUnlock,transform.position);}open=!open;GameAudioDirector.Play(open?GameAudioCue.DoorOpen:GameAudioCue.DoorClose,transform.position);var relay=GetComponent<ObjectiveRelay>();if(open&&relay)relay.Fire(); }
+    public void LockAndClose() { locked=true;open=false; }
+    public void Unlock() { locked=false; }
 }

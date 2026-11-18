@@ -15,11 +15,12 @@ public class ShotgunWeaponView : MonoBehaviour
     [SerializeField] string fireTrigger = "Fire";
     [SerializeField] string reloadTrigger = "Reload";
     [SerializeField] string reloadCompleteTrigger = "ReloadComplete";
+    [SerializeField] string scopeBlendParameter = "ScopeBlend";
     [SerializeField, Min(0.1f)] float walkSpeedForFullBlend = 4f;
     [SerializeField, Min(0.1f)] float animatorDampTime = 0.12f;
 
-    int moveSpeedHash, fireHash, reloadHash, reloadCompleteHash;
-    bool hasMoveSpeedParameter, hasFireTrigger, hasReloadTrigger, hasReloadCompleteTrigger;
+    int moveSpeedHash, fireHash, reloadHash, reloadCompleteHash, scopeBlendHash;
+    bool hasMoveSpeedParameter, hasFireTrigger, hasReloadTrigger, hasReloadCompleteTrigger, hasScopeBlendParameter;
 
     public Transform MuzzlePoint => muzzlePoint ? muzzlePoint : transform;
     public ShotgunAmmoScreen AmmoScreen => ammoScreen;
@@ -48,16 +49,23 @@ public class ShotgunWeaponView : MonoBehaviour
         fireHash = Animator.StringToHash(fireTrigger);
         reloadHash = Animator.StringToHash(reloadTrigger);
         reloadCompleteHash = Animator.StringToHash(reloadCompleteTrigger);
+        scopeBlendHash = Animator.StringToHash(scopeBlendParameter);
         foreach (var parameter in animator.parameters)
         {
             if (parameter.nameHash == moveSpeedHash && parameter.type == AnimatorControllerParameterType.Float) hasMoveSpeedParameter = true;
             if (parameter.nameHash == fireHash && parameter.type == AnimatorControllerParameterType.Trigger) hasFireTrigger = true;
             if (parameter.nameHash == reloadHash && parameter.type == AnimatorControllerParameterType.Trigger) hasReloadTrigger = true;
             if (parameter.nameHash == reloadCompleteHash && parameter.type == AnimatorControllerParameterType.Trigger) hasReloadCompleteTrigger = true;
+            if (parameter.nameHash == scopeBlendHash && parameter.type == AnimatorControllerParameterType.Float) hasScopeBlendParameter = true;
         }
     }
 
     public void UpdateAmmo(int loaded, int reserve) { if (ammoScreen) ammoScreen.SetAmmo(loaded, reserve); }
+    public void SetScopeBlend(float blend)
+    {
+        if (animator && hasScopeBlendParameter)
+            animator.SetFloat(scopeBlendHash, Mathf.Clamp01(blend), animatorDampTime, Time.deltaTime);
+    }
     public void PlayFireRecoil() { if (animator && hasFireTrigger) animator.SetTrigger(fireHash); }
     public void BeginReload()
     {

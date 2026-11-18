@@ -39,7 +39,7 @@ public sealed class TVHeadDeathAnimation : MonoBehaviour
         var ai = GetComponent<EnemyAI>();
         if (ai) ai.enabled = false;
         var behavior = GetComponent<TVHeadEnemyBehavior>();
-        if (behavior) behavior.enabled = false;
+        if (behavior) behavior.StopForDeath();
         // TVHeadAnimationTuning continuously writes animator parameters and restarts
         // shortened loops. It must be stopped before the one-shot death pose begins.
         var tuning = GetComponent<TVHeadAnimationTuning>();

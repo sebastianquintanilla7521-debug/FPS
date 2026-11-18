@@ -8,13 +8,31 @@ public class PlayerInteractor : MonoBehaviour
     [SerializeField] float distance = 3f;
     [SerializeField] Text promptText;
     IGameInteractable focused;
+    readonly RaycastHit[] interactionHits = new RaycastHit[32];
     void Update()
     {
         if (!viewCamera) viewCamera = Camera.main;
         if (!inventory) inventory = GetComponentInParent<GameInventory>();
         focused = null;
-        if (viewCamera && Physics.Raycast(viewCamera.transform.position, viewCamera.transform.forward, out var hit, distance)) focused = hit.collider.GetComponentInParent<IGameInteractable>();
-        if (promptText) promptText.text = focused != null ? $"[{GameBindings.InteractLabel}] {focused.Prompt}" : "";
+        if (viewCamera)
+        {
+            int hitCount = Physics.RaycastNonAlloc(viewCamera.transform.position, viewCamera.transform.forward, interactionHits, distance);
+            float nearest = float.PositiveInfinity;
+            for (int i = 0; i < hitCount; i++)
+            {
+                var candidate = interactionHits[i].collider.GetComponentInParent<IGameInteractable>();
+                if (candidate == null || interactionHits[i].distance >= nearest) continue;
+                focused = candidate;
+                nearest = interactionHits[i].distance;
+            }
+        }
+        if (promptText)
+        {
+            if (focused == null) promptText.text = "";
+            else if (!focused.CanInteract(inventory) && focused is DoorInteractable) promptText.text = "Door is locked";
+            else if (!focused.CanInteract(inventory)) promptText.text = "";
+            else promptText.text = $"[{GameBindings.InteractLabel}] {focused.Prompt}";
+        }
         if (focused != null && GameBindings.Pressed(GameBindings.Interact) && focused.CanInteract(inventory)) focused.Interact(inventory);
     }
 }

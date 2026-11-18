@@ -11,6 +11,8 @@ GameObject:
   - component: {fileID: 7351874614586306825}
   - component: {fileID: 8925527159068324401}
   - component: {fileID: 7350120267921591524}
+  - component: {fileID: 1277019629196321427}
+  - component: {fileID: 8261897174927324751}
   m_Layer: 0
   m_Name: GameSessionManager
   m_TagString: Untagged
@@ -47,6 +49,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GameSessionManager
   player: {fileID: 0}
   showTitleOnStart: 1
+  introSequence: {fileID: 0}
 --- !u!114 &7350120267921591524
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -60,3 +63,235 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyPopulationSettings
   maximumActiveEnemies: 12
+--- !u!114 &1277019629196321427
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1791880099891746772}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 55bed3a3afb44dc59e3cc4ede1bf08e4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GameObjectiveSystem
+  objectives: []
+  notificationSeconds: 4
+--- !u!114 &8261897174927324751
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1791880099891746772}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 29503f2c5608428f85870bc538191b3a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GameAudioDirector
+  cues:
+  - cue: 0
+    clips: []
+    volume: 0.8
+    minimumPitch: 0.95
+    maximumPitch: 1.05
+    spatialBlend: 0
+  - cue: 1
+    clips: []
+    volume: 0.8
+    minimumPitch: 0.95
+    maximumPitch: 1.05
+    spatialBlend: 0
+  - cue: 2
+    clips: []
+    volume: 0.8
+    minimumPitch: 0.95
+    maximumPitch: 1.05
+    spatialBlend: 1
+  - cue: 3
+    clips: []
+    volume: 0.8
+    minimumPitch: 0.95
+    maximumPitch: 1.05
+    spatialBlend: 1
+  - cue: 4
+    clips: []
+    volume: 0.8
+    minimumPitch: 0.95
+    maximumPitch: 1.05
+    spatialBlend: 1
+  - cue: 5
+    clips: []
+    volume: 0.8
+    minimumPitch: 0.95
+    maximumPitch: 1.05
+    spatialBlend: 1
+  - cue: 6
+    clips: []
+    volume: 0.8
+    minimumPitch: 0.95
+    maximumPitch: 1.05
+    spatialBlend: 1
+  - cue: 7
+    clips: []
+    volume: 0.8
+    minimumPitch: 0.95
+    maximumPitch: 1.05
+    spatialBlend: 1
+  - cue: 8
+    clips: []
+    volume: 0.8
+    minimumPitch: 0.95
+    maximumPitch: 1.05
+    spatialBlend: 1
+  - cue: 9
+    clips: []
+    volume: 0.8
+    minimumPitch: 0.95
+    maximumPitch: 1.05
+    spatialBlend: 1
+  - cue: 10
+    clips: []
+    volume: 0.8
+    minimumPitch: 0.95
+    maximumPitch: 1.05
+    spatialBlend: 1
+  - cue: 11
+    clips: []
+    volume: 0.8
+    minimumPitch: 0.95
+    maximumPitch: 1.05
+    spatialBlend: 1
+  - cue: 12
+    clips: []
+    volume: 0.8
+    minimumPitch: 0.95
+    maximumPitch: 1.05
+    spatialBlend: 1
+  - cue: 13
+    clips: []
+    volume: 0.8
+    minimumPitch: 0.95
+    maximumPitch: 1.05
+    spatialBlend: 1
+  - cue: 14
+    clips: []
+    volume: 0.8
+    minimumPitch: 0.95
+    maximumPitch: 1.05
+    spatialBlend: 1
+  - cue: 15
+    clips: []
+    volume: 0.8
+    minimumPitch: 0.95
+    maximumPitch: 1.05
+    spatialBlend: 1
+  - cue: 16
+    clips: []
+    volume: 0.8
+    minimumPitch: 0.95
+    maximumPitch: 1.05
+    spatialBlend: 1
+  - cue: 17
+    clips: []
+    volume: 0.8
+    minimumPitch: 0.95
+    maximumPitch: 1.05
+    spatialBlend: 1
+  - cue: 18
+    clips: []
+    volume: 0.8
+    minimumPitch: 0.95
+    maximumPitch: 1.05
+    spatialBlend: 1
+  - cue: 19
+    clips: []
+    volume: 0.8
+    minimumPitch: 0.95
+    maximumPitch: 1.05
+    spatialBlend: 1
+  - cue: 20
+    clips: []
+    volume: 0.8
+    minimumPitch: 0.95
+    maximumPitch: 1.05
+    spatialBlend: 1
+  - cue: 21
+    clips: []
+    volume: 0.8
+    minimumPitch: 0.95
+    maximumPitch: 1.05
+    spatialBlend: 1
+  - cue: 22
+    clips: []
+    volume: 0.8
+    minimumPitch: 0.95
+    maximumPitch: 1.05
+    spatialBlend: 1
+  - cue: 23
+    clips: []
+    volume: 0.8
+    minimumPitch: 0.95
+    maximumPitch: 1.05
+    spatialBlend: 1
+  - cue: 24
+    clips: []
+    volume: 0.8
+    minimumPitch: 0.95
+    maximumPitch: 1.05
+    spatialBlend: 1
+  - cue: 25
+    clips: []
+    volume: 0.8
+    minimumPitch: 0.95
+    maximumPitch: 1.05
+    spatialBlend: 1
+  - cue: 26
+    clips: []
+    volume: 0.8
+    minimumPitch: 0.95
+    maximumPitch: 1.05
+    spatialBlend: 1
+  - cue: 27
+    clips: []
+    volume: 0.8
+    minimumPitch: 0.95
+    maximumPitch: 1.05
+    spatialBlend: 1
+  - cue: 28
+    clips: []
+    volume: 0.8
+    minimumPitch: 0.95
+    maximumPitch: 1.05
+    spatialBlend: 1
+  - cue: 29
+    clips: []
+    volume: 0.8
+    minimumPitch: 0.95
+    maximumPitch: 1.05
+    spatialBlend: 1
+  - cue: 30
+    clips: []
+    volume: 0.8
+    minimumPitch: 0.95
+    maximumPitch: 1.05
+    spatialBlend: 1
+  - cue: 31
+    clips: []
+    volume: 0.8
+    minimumPitch: 0.95
+    maximumPitch: 1.05
+    spatialBlend: 1
+  - cue: 32
+    clips: []
+    volume: 0.8
+    minimumPitch: 0.95
+    maximumPitch: 1.05
+    spatialBlend: 1
+  - cue: 33
+    clips: []
+    volume: 0.8
+    minimumPitch: 0.95
+    maximumPitch: 1.05
+    spatialBlend: 1
+  temporarySourcePoolLimit: 24

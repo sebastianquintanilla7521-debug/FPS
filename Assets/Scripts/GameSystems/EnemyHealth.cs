@@ -11,6 +11,7 @@ public class EnemyHealth : MonoBehaviour
     public int Maximum => Mathf.Max(1, maxHealth);
     public float HealthFraction => Mathf.Clamp01((float)current / Maximum);
     public event System.Action<float> HealthChanged;
+    public event System.Action Died;
     void Awake() => current = maxHealth;
     public void ConfigureBatteryDrop(GameObject pickup, float chance) { batteryPickupPrefab = pickup; batteryDropChance = Mathf.Clamp01(chance); }
     public void Damage(int amount) => Damage(amount, transform.position + transform.forward);
@@ -26,6 +27,9 @@ public class EnemyHealth : MonoBehaviour
     {
         if (dying) return;
         dying = true;
+        Died?.Invoke();
+        var audioProfile = GetComponent<EnemyAudioProfile>();
+        if(audioProfile)audioProfile.PlayDeath();else GameAudioDirector.Play(GameAudioCue.EnemyDeath, transform.position);
         if (batteryPickupPrefab && Random.value < batteryDropChance)
             SpawnBatteryDrop();
         var deathAnimation = GetComponent<TVHeadDeathAnimation>();
