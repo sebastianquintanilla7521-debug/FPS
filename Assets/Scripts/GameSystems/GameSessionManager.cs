@@ -15,6 +15,11 @@ public class GameSessionManager : MonoBehaviour
     bool menuOpen, titleScreen, endingScreen; Page page; string rebinding; int selectedSlot;
     Vector3 startPosition; Quaternion startRotation;
 
+    void Awake()
+    {
+        if (!FindFirstObjectByType<MotelDayNightCycle>()) gameObject.AddComponent<MotelDayNightCycle>();
+    }
+
     void Start()
     {
         GamePreferences.Apply();

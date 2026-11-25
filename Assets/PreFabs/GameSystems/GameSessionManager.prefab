@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 7350120267921591524}
   - component: {fileID: 1277019629196321427}
   - component: {fileID: 8261897174927324751}
+  - component: {fileID: 8625389991845006918}
   m_Layer: 0
   m_Name: GameSessionManager
   m_TagString: Untagged
@@ -50,6 +51,7 @@ MonoBehaviour:
   player: {fileID: 0}
   showTitleOnStart: 1
   introSequence: {fileID: 0}
+  playerStartMarker: {fileID: 0}
 --- !u!114 &7350120267921591524
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -295,3 +297,19 @@ MonoBehaviour:
     maximumPitch: 1.05
     spatialBlend: 1
   temporarySourcePoolLimit: 24
+--- !u!114 &8625389991845006918
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1791880099891746772}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8e743cec8bbc9ce4a9347c0502281334, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MotelDayNightCycle
+  nightSkyExposure: 0.22
+  daySkyExposure: 1
+  dimSceneLighting: 1
+  nightLightingMultiplier: 0.58

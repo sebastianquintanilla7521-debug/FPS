@@ -83,7 +83,6 @@ GameObject:
   - component: {fileID: 7669233976461608888}
   - component: {fileID: 3422242789667187250}
   - component: {fileID: 7749631725444290096}
-  - component: {fileID: 7595747648712549275}
   m_Layer: 0
   m_Name: DoorPlaceholder - warm motel wood
   m_TagString: Untagged
@@ -135,55 +134,6 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 1, y: 1, z: 1}
   m_Center: {x: 0, y: 0, z: 0}
---- !u!23 &7595747648712549275
-MeshRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4980700521155087623}
-  m_Enabled: 1
-  m_CastShadows: 1
-  m_ReceiveShadows: 1
-  m_DynamicOccludee: 1
-  m_StaticShadowCaster: 0
-  m_MotionVectors: 1
-  m_LightProbeUsage: 1
-  m_ReflectionProbeUsage: 1
-  m_RayTracingMode: 2
-  m_RayTraceProcedural: 0
-  m_RayTracingAccelStructBuildFlagsOverride: 0
-  m_RayTracingAccelStructBuildFlags: 1
-  m_SmallMeshCulling: 1
-  m_ForceMeshLod: -1
-  m_MeshLodSelectionBias: 0
-  m_RenderingLayerMask: 1
-  m_RendererPriority: 0
-  m_Materials:
-  - {fileID: 2100000, guid: ce89d32595cd2514c9b27c898852f7b5, type: 2}
-  m_StaticBatchInfo:
-    firstSubMesh: 0
-    subMeshCount: 0
-  m_StaticBatchRoot: {fileID: 0}
-  m_ProbeAnchor: {fileID: 0}
-  m_LightProbeVolumeOverride: {fileID: 0}
-  m_ScaleInLightmap: 1
-  m_ReceiveGI: 1
-  m_PreserveUVs: 1
-  m_IgnoreNormalsForChartDetection: 0
-  m_ImportantGI: 0
-  m_StitchLightmapSeams: 1
-  m_SelectedEditorRenderState: 3
-  m_MinimumChartSize: 4
-  m_AutoUVMaxDistance: 0.5
-  m_AutoUVMaxAngle: 89
-  m_LightmapParameters: {fileID: 0}
-  m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
-  m_SortingOrder: 0
-  m_MaskInteraction: 0
-  m_AdditionalVertexStreams: {fileID: 0}
 --- !u!1 &7995873404680069802
 GameObject:
   m_ObjectHideFlags: 0
@@ -214,6 +164,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 7669233976461608888}
+  - {fileID: 2982406222013540035}
   m_Father: {fileID: 3478617615127736945}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &8694567547294118629
@@ -226,6 +177,7 @@ GameObject:
   m_Component:
   - component: {fileID: 3478617615127736945}
   - component: {fileID: 7636301442180435379}
+  - component: {fileID: 2395081850705039313}
   m_Layer: 0
   m_Name: MotelRoomKeyDoor
   m_TagString: Untagged
@@ -267,3 +219,99 @@ MonoBehaviour:
   openAngle: 95
   animationSpeed: 5
   locked: 1
+--- !u!114 &2395081850705039313
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8694567547294118629}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f0f93ac16e0d0c74887def8668d5147a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MotelRoomNightDoor
+  lockAfterObjective: WashFace
+  response: It's pretty late. I should probably call it a night.
+--- !u!1001 &3380263597794214184
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 5121618932387377740}
+    m_Modifications:
+    - target: {fileID: -8679921383154817045, guid: ee59528e98bdfdf43989183bd02bdd4d, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 4.4831586
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: ee59528e98bdfdf43989183bd02bdd4d, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 4.4831586
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: ee59528e98bdfdf43989183bd02bdd4d, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 4.4831586
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: ee59528e98bdfdf43989183bd02bdd4d, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0.059894
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: ee59528e98bdfdf43989183bd02bdd4d, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -0.052979
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: ee59528e98bdfdf43989183bd02bdd4d, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -0.0029806
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: ee59528e98bdfdf43989183bd02bdd4d, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: ee59528e98bdfdf43989183bd02bdd4d, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: ee59528e98bdfdf43989183bd02bdd4d, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: ee59528e98bdfdf43989183bd02bdd4d, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: ee59528e98bdfdf43989183bd02bdd4d, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: ee59528e98bdfdf43989183bd02bdd4d, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 180
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: ee59528e98bdfdf43989183bd02bdd4d, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -7511558181221131132, guid: ee59528e98bdfdf43989183bd02bdd4d, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: c0f235396c14461438f158af9eb438d3, type: 2}
+    - target: {fileID: -7511558181221131132, guid: ee59528e98bdfdf43989183bd02bdd4d, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: bf2f432265512a74484dda37a43f1142, type: 2}
+    - target: {fileID: 919132149155446097, guid: ee59528e98bdfdf43989183bd02bdd4d, type: 3}
+      propertyPath: m_Name
+      value: Doorwkey
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: ee59528e98bdfdf43989183bd02bdd4d, type: 3}
+--- !u!4 &2982406222013540035 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: ee59528e98bdfdf43989183bd02bdd4d, type: 3}
+  m_PrefabInstance: {fileID: 3380263597794214184}
+  m_PrefabAsset: {fileID: 0}

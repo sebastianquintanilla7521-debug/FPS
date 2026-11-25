@@ -34,7 +34,18 @@ public static class LevelDesignerTools
         SetupAnchor(doors[0], b); SetupAnchor(doors[1], a);
         var aDoor = doors[0].GetComponent<LinkedRoomDoorway>(); var bDoor = doors[1].GetComponent<LinkedRoomDoorway>();
         aDoor.LinkedDoorway = bDoor; bDoor.LinkedDoorway = aDoor;
+        SetPortalSides(aDoor, PortalSide.A, PortalSide.B);
+        SetPortalSides(bDoor, PortalSide.B, PortalSide.A);
         EditorUtility.SetDirty(aDoor); EditorUtility.SetDirty(bDoor);
+    }
+    static void SetPortalSides(LinkedRoomDoorway doorway, PortalSide from, PortalSide to)
+    {
+        var so = new SerializedObject(doorway);
+        so.FindProperty("previewSourceSide").enumValueIndex = (int)from;
+        so.FindProperty("previewDestinationSide").enumValueIndex = (int)to;
+        so.FindProperty("teleportEntrySide").enumValueIndex = (int)from;
+        so.FindProperty("teleportDestinationSide").enumValueIndex = (int)to;
+        so.ApplyModifiedProperties();
     }
     static void SetupAnchor(GameObject source, Transform destination)
     {
@@ -43,7 +54,9 @@ public static class LevelDesignerTools
         anchor.position = destination.position - destination.forward * 1.5f; anchor.rotation = Quaternion.LookRotation(-destination.forward, Vector3.up);
         var so = new SerializedObject(source.GetComponent<LinkedRoomDoorway>());
         var anchorProp = so.FindProperty("arrivalAnchor"); if (anchorProp != null) anchorProp.objectReferenceValue = anchor;
-        so.FindProperty("landAtArrivalAnchor").boolValue = true; so.FindProperty("alignToArrivalRotation").boolValue = true; so.ApplyModifiedProperties();
+        // Use the same continuous mapping for preview and travel. An explicit landing
+        // anchor can be re-enabled by designers who deliberately want a room-side snap.
+        so.FindProperty("landAtArrivalAnchor").boolValue = false; so.FindProperty("alignToArrivalRotation").boolValue = false; so.ApplyModifiedProperties();
     }
     [MenuItem("Tools/Level Design/Validate Selected Scene")]
     static void ValidateScene()

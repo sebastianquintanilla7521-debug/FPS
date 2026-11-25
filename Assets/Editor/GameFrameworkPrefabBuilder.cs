@@ -11,7 +11,7 @@ public static class GameFrameworkPrefabBuilder
     const string Root = "Assets/PreFabs/GameSystems";
     const string Materials = Root + "/Materials";
     const string ManagerPath = Root + "/GameSessionManager.prefab";
-    const int BuilderVersion = 2;
+    const int BuilderVersion = 3;
 
     static GameFrameworkPrefabBuilder()
     {
@@ -23,7 +23,7 @@ public static class GameFrameworkPrefabBuilder
         if (EditorPrefs.GetInt("LastVacancyAdditionalPrefabsVersion", 0) >= BuilderVersion) return;
         try
         {
-            BuildPrefabs();
+            UpdateManagerPrefab();
             EditorPrefs.SetInt("LastVacancyAdditionalPrefabsVersion", BuilderVersion);
         }
         catch (Exception exception)
@@ -119,6 +119,7 @@ public static class GameFrameworkPrefabBuilder
         try
         {
             if (!root.GetComponent<GameObjectiveSystem>()) root.AddComponent<GameObjectiveSystem>();
+            if (!root.GetComponent<MotelDayNightCycle>()) root.AddComponent<MotelDayNightCycle>();
             var audio = root.GetComponent<GameAudioDirector>();
             if (!audio) audio = root.AddComponent<GameAudioDirector>();
             var so = new SerializedObject(audio);

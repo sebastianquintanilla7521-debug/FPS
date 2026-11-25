@@ -14,7 +14,18 @@ public static class MotelRoomKeyDoorBuilder
     static void EnsurePrefabs()
     {
         if (!AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath)) CreatePrefab(false);
+        EnsureNightDoorComponent();
         if (!AssetDatabase.LoadAssetAtPath<GameObject>(FreeDoorPath)) CreateFreeDoorPrefab(false);
+    }
+
+    static void EnsureNightDoorComponent()
+    {
+        var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath);
+        if (!prefab || prefab.GetComponent<MotelRoomNightDoor>()) return;
+        var contents = PrefabUtility.LoadPrefabContents(PrefabPath);
+        contents.AddComponent<MotelRoomNightDoor>();
+        PrefabUtility.SaveAsPrefabAsset(contents, PrefabPath);
+        PrefabUtility.UnloadPrefabContents(contents);
     }
 
     [MenuItem("Tools/Level Design/Build Motel Room Key Door Prefab")]
@@ -41,6 +52,7 @@ public static class MotelRoomKeyDoorBuilder
         doorData.FindProperty("animationSpeed").floatValue = 5f;
         doorData.FindProperty("locked").boolValue = true;
         doorData.ApplyModifiedPropertiesWithoutUndo();
+        root.AddComponent<MotelRoomNightDoor>();
 
         var entry = new GameObject("RoomEntryObjectiveTrigger");
         entry.transform.SetParent(root.transform, false);

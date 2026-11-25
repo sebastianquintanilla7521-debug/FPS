@@ -17,6 +17,7 @@ public static class MotelRoomInteractionPrefabBuilder
     {
         if (!AssetDatabase.LoadAssetAtPath<GameObject>(SinkPath)) BuildSink(false);
         if (!AssetDatabase.LoadAssetAtPath<GameObject>(BedPath)) BuildBed(false);
+        else EnsureSleepSequence();
         if (!AssetDatabase.LoadAssetAtPath<GameObject>(CabinetPath)) BuildCabinet(false);
     }
 
@@ -65,9 +66,37 @@ public static class MotelRoomInteractionPrefabBuilder
         interact.isTrigger = true;
         interact.center = new Vector3(0f, .8f, .05f);
         interact.size = new Vector3(1.9f, 1.7f, 2.2f);
-        var action = root.AddComponent<StoryActionTrigger>();
-        SetStoryAction(action, "WashFace", "Sleep", "MorningHallway", "Wake up and leave your room.", "You settle in for the night.", "RoomBedUsed", "Go to sleep");
+        AddSleepInteraction(root);
         Save(root, BedPath, selectAsset);
+    }
+
+    static void EnsureSleepSequence()
+    {
+        var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(BedPath);
+        if (!prefab || prefab.GetComponent<MotelSleepSequence>()) return;
+        var contents = PrefabUtility.LoadPrefabContents(BedPath);
+        var oldAction = contents.GetComponent<StoryActionTrigger>();
+        if (oldAction) Object.DestroyImmediate(oldAction);
+        AddSleepInteraction(contents);
+        PrefabUtility.SaveAsPrefabAsset(contents, BedPath);
+        PrefabUtility.UnloadPrefabContents(contents);
+    }
+
+    static void AddSleepInteraction(GameObject root)
+    {
+        var sleepTarget = new GameObject("SleepCameraTarget").transform;
+        sleepTarget.SetParent(root.transform, false);
+        sleepTarget.localPosition = new Vector3(0f, 1.12f, .2f);
+        sleepTarget.localRotation = Quaternion.Euler(12f, 0f, 0f);
+        var wakePoint = new GameObject("WakeUpPoint").transform;
+        wakePoint.SetParent(root.transform, false);
+        wakePoint.localPosition = new Vector3(0f, 0f, -1.55f);
+        wakePoint.localRotation = Quaternion.identity;
+        var sleep = root.AddComponent<MotelSleepSequence>();
+        var data = new SerializedObject(sleep);
+        data.FindProperty("sleepCameraTarget").objectReferenceValue = sleepTarget;
+        data.FindProperty("wakeUpPoint").objectReferenceValue = wakePoint;
+        data.ApplyModifiedPropertiesWithoutUndo();
     }
 
     static void BuildCabinet(bool selectAsset)

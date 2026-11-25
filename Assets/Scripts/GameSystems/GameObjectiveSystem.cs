@@ -20,6 +20,7 @@ class ObjectiveSaveData
 public sealed class GameObjectiveSystem : MonoBehaviour
 {
     public static GameObjectiveSystem Instance { get; private set; }
+    public static event Action<string> ObjectiveCompleted;
     [SerializeField] List<ObjectiveRecord> objectives = new List<ObjectiveRecord>();
     [SerializeField, Min(.1f)] float notificationSeconds = 4f;
     string subtitle;
@@ -54,6 +55,7 @@ public sealed class GameObjectiveSystem : MonoBehaviour
         var found = objectives.Find(x => x != null && x.id == id);
         if (found == null || found.complete) return;
         found.complete = true;
+        ObjectiveCompleted?.Invoke(id);
         notice = "OBJECTIVE COMPLETE";
         noticeUntil = Time.unscaledTime + notificationSeconds;
         changedAt = Time.unscaledTime;

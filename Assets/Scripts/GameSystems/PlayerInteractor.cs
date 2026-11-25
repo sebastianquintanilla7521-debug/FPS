@@ -29,10 +29,14 @@ public class PlayerInteractor : MonoBehaviour
         if (promptText)
         {
             if (focused == null) promptText.text = "";
-            else if (!focused.CanInteract(inventory) && focused is DoorInteractable) promptText.text = "Door is locked";
+            else if (!focused.CanInteract(inventory) && focused is IBlockedGameInteractable blocked) promptText.text = $"[{GameBindings.InteractLabel}] {blocked.BlockedPrompt}";
             else if (!focused.CanInteract(inventory)) promptText.text = "";
             else promptText.text = $"[{GameBindings.InteractLabel}] {focused.Prompt}";
         }
-        if (focused != null && GameBindings.Pressed(GameBindings.Interact) && focused.CanInteract(inventory)) focused.Interact(inventory);
+        if (focused != null && GameBindings.Pressed(GameBindings.Interact))
+        {
+            if (focused.CanInteract(inventory)) focused.Interact(inventory);
+            else if (focused is IBlockedGameInteractable blocked) blocked.OnBlockedInteract(inventory);
+        }
     }
 }
