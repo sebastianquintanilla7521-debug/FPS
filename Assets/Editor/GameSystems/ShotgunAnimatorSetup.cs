@@ -30,7 +30,7 @@ public static class ShotgunAnimatorSetup
             Vector3 restEuler = Vector3.zero;
             Vector3 ToPivotOffset(Vector3 offset)
             {
-                Vector3 scale = prefabRoot.transform.localScale;
+                Vector3 scale = animationPivot.localScale;
                 return new Vector3(
                     Mathf.Abs(scale.x) > .0001f ? offset.x / scale.x : offset.x,
                     Mathf.Abs(scale.y) > .0001f ? offset.y / scale.y : offset.y,
@@ -94,6 +94,28 @@ public static class ShotgunAnimatorSetup
             pivot.localPosition = Vector3.zero;
             pivot.localRotation = Quaternion.identity;
             pivot.localScale = Vector3.one;
+        }
+
+        // Keep the weapon mount and animation anchors in camera space. Older prefab
+        // versions scaled the entire root, which magnified anchor positions and pulled
+        // the muzzle/ejection points far away from the visible shotgun. Move that scale
+        // onto the animated pivot while preserving the exact on-screen model size.
+        Vector3 legacyRootScale = root.localScale;
+        if ((legacyRootScale - Vector3.one).sqrMagnitude > .0001f)
+        {
+            pivot.localScale = Vector3.Scale(pivot.localScale, legacyRootScale);
+            var inverseScale = new Vector3(
+                Mathf.Abs(legacyRootScale.x) > .0001f ? 1f / legacyRootScale.x : 1f,
+                Mathf.Abs(legacyRootScale.y) > .0001f ? 1f / legacyRootScale.y : 1f,
+                Mathf.Abs(legacyRootScale.z) > .0001f ? 1f / legacyRootScale.z : 1f);
+            foreach (string anchorName in new[] { "ShotgunMuzzlePoint", "ShellEjectPoint" })
+            {
+                var anchor = pivot.Find(anchorName);
+                if (!anchor) continue;
+                anchor.localPosition = Vector3.Scale(anchor.localPosition, inverseScale);
+                anchor.localScale = Vector3.Scale(anchor.localScale, inverseScale);
+            }
+            root.localScale = Vector3.one;
         }
 
         var children = new Transform[root.childCount];

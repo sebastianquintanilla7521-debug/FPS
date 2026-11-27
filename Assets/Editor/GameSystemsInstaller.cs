@@ -60,7 +60,7 @@ public static class GameSystemsInstaller
         var baseCap=GameObject.CreatePrimitive(PrimitiveType.Cylinder);baseCap.name="Brass Base";baseCap.transform.SetParent(shell.transform,false);baseCap.transform.localPosition=Vector3.down*.085f;baseCap.transform.localScale=new Vector3(.036f,.012f,.036f);baseCap.GetComponent<Renderer>().sharedMaterial=MaterialAsset("ShotgunShell_Brass",new Color(.78f,.52f,.16f));Object.DestroyImmediate(baseCap.GetComponent<Collider>());
         var shellCollider=shell.AddComponent<CapsuleCollider>();shellCollider.direction=1;shellCollider.radius=.035f;shellCollider.height=.19f;shell.AddComponent<Rigidbody>().mass=.025f;Save(shell,"ShotgunShell_12Gauge");
 
-        var weapon=new GameObject("Weapon_Shotgun");var offset=new GameObject("ModelOffset").transform;offset.SetParent(weapon.transform,false);offset.localRotation=Quaternion.Euler(0,270,0);
+        var weapon=new GameObject("Weapon_Shotgun");var offset=new GameObject("ModelOffset").transform;offset.SetParent(weapon.transform,false);offset.localRotation=Quaternion.Euler(0,270,0);offset.localScale=Vector3.one*7.47f;
         var shotgunAsset=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Models/shotgun.fbx");
         Renderer identifiedScreen=null;
         if(shotgunAsset)

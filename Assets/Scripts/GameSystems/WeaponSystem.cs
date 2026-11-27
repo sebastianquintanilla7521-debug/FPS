@@ -131,17 +131,14 @@ public class WeaponSystem : MonoBehaviour
             nextShot = Time.time + shotgunFireDelay; shotgunAmmo--;
             GameAudioDirector.Play(GameAudioCue.PlayerShot, playerCamera.transform.position);
             if (shotgunView) shotgunView.PlayFireRecoil();
-            Vector3 origin = shotgunView && shotgunView.MuzzlePoint ? shotgunView.MuzzlePoint.position : playerCamera.transform.position + playerCamera.transform.forward * .5f;
             var hitTargets = new Dictionary<EnemyHealth, bool>();
             var hitDestructibles = new HashSet<GeneratedDestructible>();
             for (int i = 0; i < shotgunPellets; i++)
             {
                 Vector2 spread = Random.insideUnitCircle * Mathf.Tan(shotgunSpreadDegrees * Mathf.Deg2Rad);
                 Vector3 direction = (playerCamera.transform.forward + playerCamera.transform.right * spread.x + playerCamera.transform.up * spread.y).normalized;
-                Vector3 end = origin + direction * shotgunMaxRange;
                 if (Physics.Raycast(playerCamera.transform.position, direction, out var hit, shotgunMaxRange, ~0, QueryTriggerInteraction.Ignore))
                 {
-                    end = hit.point;
                     var enemy = hit.collider.GetComponentInParent<EnemyHealth>();
                     if (enemy)
                     {
@@ -157,7 +154,6 @@ public class WeaponSystem : MonoBehaviour
                         if (destructible) hitDestructibles.Add(destructible);
                     }
                 }
-                DrawTracer(origin, end, new Color(1f, .75f, .42f, .65f), .009f);
             }
             // Resolve one damage event per enemy per shell so pellet overlap cannot one-shot targets.
             foreach (var target in hitTargets)
