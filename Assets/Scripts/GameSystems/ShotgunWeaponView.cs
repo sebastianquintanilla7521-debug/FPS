@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 
 /// <summary>Animator driver and designer-adjustable anchors for the first-person shotgun.</summary>
@@ -8,6 +9,14 @@ public class ShotgunWeaponView : MonoBehaviour
     [SerializeField] GameObject shellPrefab;
     [SerializeField] ShotgunAmmoScreen ammoScreen;
     [SerializeField] float shellImpulse = 1.1f;
+    [Header("Shot Feedback")]
+    [SerializeField, Min(1f)] float pelletVisualSpeed = 95f;
+    [SerializeField, Min(.005f)] float pelletVisualDiameter = .045f;
+    [SerializeField, Min(.01f)] float pelletTrailLength = .14f;
+    [SerializeField, Min(0f)] float muzzleFlashIntensity = 7f;
+    [SerializeField, Min(.1f)] float muzzleFlashRange = 2.8f;
+    [SerializeField, Min(.01f)] float muzzleFlashDuration = .065f;
+    [SerializeField] Color muzzleFlashColor = new Color(1f, .66f, .32f);
     [Header("Animator")]
     [SerializeField] Animator animator;
     [SerializeField] CharacterController playerController;
@@ -21,6 +30,8 @@ public class ShotgunWeaponView : MonoBehaviour
 
     int moveSpeedHash, fireHash, reloadHash, reloadCompleteHash, scopeBlendHash;
     bool hasMoveSpeedParameter, hasFireTrigger, hasReloadTrigger, hasReloadCompleteTrigger, hasScopeBlendParameter;
+    Light muzzleFlashLight;
+    Coroutine muzzleFlashRoutine;
 
     public Transform MuzzlePoint => muzzlePoint ? muzzlePoint : transform;
     public ShotgunAmmoScreen AmmoScreen => ammoScreen;
@@ -30,7 +41,22 @@ public class ShotgunWeaponView : MonoBehaviour
     {
         if (!animator) animator = GetComponent<Animator>();
         if (!playerController) playerController = GetComponentInParent<CharacterController>();
+        if (!muzzlePoint) muzzlePoint = transform.Find("ShotgunMuzzlePoint");
+        CreateMuzzleFlashLight();
         CacheAnimatorParameters();
+    }
+
+    void CreateMuzzleFlashLight()
+    {
+        var flashObject = new GameObject("Shotgun Muzzle Flash Light");
+        flashObject.transform.SetParent(transform, false);
+        muzzleFlashLight = flashObject.AddComponent<Light>();
+        muzzleFlashLight.type = LightType.Point;
+        muzzleFlashLight.color = muzzleFlashColor;
+        muzzleFlashLight.range = muzzleFlashRange;
+        muzzleFlashLight.intensity = muzzleFlashIntensity;
+        muzzleFlashLight.shadows = LightShadows.None;
+        muzzleFlashLight.enabled = false;
     }
 
     void Update()
@@ -67,6 +93,32 @@ public class ShotgunWeaponView : MonoBehaviour
             animator.SetFloat(scopeBlendHash, Mathf.Clamp01(blend), animatorDampTime, Time.deltaTime);
     }
     public void PlayFireRecoil() { if (animator && hasFireTrigger) animator.SetTrigger(fireHash); }
+    public void PlayMuzzleFlash()
+    {
+        if (!muzzlePoint || !muzzleFlashLight) return;
+        muzzleFlashLight.transform.position = muzzlePoint.position;
+        muzzleFlashLight.transform.rotation = muzzlePoint.rotation;
+        muzzleFlashLight.color = muzzleFlashColor;
+        muzzleFlashLight.range = muzzleFlashRange;
+        muzzleFlashLight.intensity = muzzleFlashIntensity;
+        if (muzzleFlashRoutine != null) StopCoroutine(muzzleFlashRoutine);
+        muzzleFlashRoutine = StartCoroutine(MuzzleFlashPulse());
+    }
+
+    IEnumerator MuzzleFlashPulse()
+    {
+        muzzleFlashLight.enabled = true;
+        yield return new WaitForSeconds(muzzleFlashDuration);
+        if (muzzleFlashLight) muzzleFlashLight.enabled = false;
+        muzzleFlashRoutine = null;
+    }
+
+    public void ShowPelletVisual(Vector3 destination)
+    {
+        if (muzzlePoint)
+            ShotgunPelletVisual.Spawn(muzzlePoint.position, destination, pelletVisualSpeed, pelletVisualDiameter, pelletTrailLength);
+    }
+
     public void BeginReload()
     {
         if (!animator) return;

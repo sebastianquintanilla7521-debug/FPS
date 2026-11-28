@@ -186,7 +186,7 @@ MonoBehaviour:
   glyphScale: 11
   displayColor:
     serializedVersion: 2
-    rgba: 4289920888
+    rgba: 4285582816
   backgroundColor:
     serializedVersion: 2
     rgba: 4278650882
@@ -215,6 +215,7 @@ MonoBehaviour:
   fireTrigger: Fire
   reloadTrigger: Reload
   reloadCompleteTrigger: ReloadComplete
+  scopeBlendParameter: ScopeBlend
   walkSpeedForFullBlend: 4
   animatorDampTime: 0.12
 --- !u!95 &7229515568725122747

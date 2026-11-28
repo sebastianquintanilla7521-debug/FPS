@@ -131,14 +131,17 @@ public class WeaponSystem : MonoBehaviour
             nextShot = Time.time + shotgunFireDelay; shotgunAmmo--;
             GameAudioDirector.Play(GameAudioCue.PlayerShot, playerCamera.transform.position);
             if (shotgunView) shotgunView.PlayFireRecoil();
+            if (shotgunView) shotgunView.PlayMuzzleFlash();
             var hitTargets = new Dictionary<EnemyHealth, bool>();
             var hitDestructibles = new HashSet<GeneratedDestructible>();
             for (int i = 0; i < shotgunPellets; i++)
             {
                 Vector2 spread = Random.insideUnitCircle * Mathf.Tan(shotgunSpreadDegrees * Mathf.Deg2Rad);
                 Vector3 direction = (playerCamera.transform.forward + playerCamera.transform.right * spread.x + playerCamera.transform.up * spread.y).normalized;
+                Vector3 visualEnd = playerCamera.transform.position + direction * shotgunMaxRange;
                 if (Physics.Raycast(playerCamera.transform.position, direction, out var hit, shotgunMaxRange, ~0, QueryTriggerInteraction.Ignore))
                 {
+                    visualEnd = hit.point;
                     var enemy = hit.collider.GetComponentInParent<EnemyHealth>();
                     if (enemy)
                     {
@@ -154,6 +157,7 @@ public class WeaponSystem : MonoBehaviour
                         if (destructible) hitDestructibles.Add(destructible);
                     }
                 }
+                if (shotgunView) shotgunView.ShowPelletVisual(visualEnd);
             }
             // Resolve one damage event per enemy per shell so pellet overlap cannot one-shot targets.
             foreach (var target in hitTargets)
@@ -162,7 +166,7 @@ public class WeaponSystem : MonoBehaviour
             if (shotgunView) shotgunView.EjectShell();
             if (shotgunView) shotgunView.UpdateAmmo(shotgunAmmo, shotgunReserve);
         }
-        if (muzzleFlash) StartCoroutine(FlashMuzzle());
+        if (selected == WeaponSlot.Pistol && muzzleFlash) StartCoroutine(FlashMuzzle());
         RefreshAmmoText();
     }
 
@@ -245,7 +249,7 @@ public class WeaponSystem : MonoBehaviour
     void RefreshAmmoText() { if (ammoText) ammoText.text = selected == WeaponSlot.Shotgun || !ownsPistol ? string.Empty : $"DRIVER  {pistolAmmo:00} / {pistolReserve:00}"; }
     void OnGUI()
     {
-        if (Time.timeScale <= 0) return;
+        if (Time.timeScale <= 0 || !GameHUDVisibility.Visible) return;
         var style = new GUIStyle(GUI.skin.label) { fontSize = scoped ? 30 : 22, alignment = TextAnchor.MiddleCenter };
         GUI.Label(new Rect(Screen.width / 2 - 24, Screen.height / 2 - 24, 48, 48), scoped ? "⊕" : "+", style);
         if (selected == WeaponSlot.Pistol && ownsPistol)

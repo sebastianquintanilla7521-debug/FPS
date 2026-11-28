@@ -2,7 +2,7 @@ using System.Collections;
 using UnityEngine;
 using UnityEngine.AI;
 
-/// <summary>Plays one of the authored TV head falls based on the direction of the lethal hit.</summary>
+/// <summary>Blends from the current animation into the authored TV head death pose.</summary>
 [DisallowMultipleComponent]
 public sealed class TVHeadDeathAnimation : MonoBehaviour
 {
@@ -10,6 +10,9 @@ public sealed class TVHeadDeathAnimation : MonoBehaviour
     [SerializeField] AnimationClip hitFromBackClip;
     [SerializeField] string fallForwardState = "DeathForward";
     [SerializeField] string fallBackwardState = "DeathBackward";
+    [SerializeField, Min(0f)] float deathHangTime = .25f;
+    [SerializeField, Min(0f)] float deathBlendDuration = .25f;
+    [SerializeField, Min(0f)] float deathClipStartTime = 1f;
 
     Animator animator;
     EnemyHealth health;
@@ -23,13 +26,28 @@ public sealed class TVHeadDeathAnimation : MonoBehaviour
     public bool TryPlay(Vector3 attackerPosition)
     {
         if (!animator || !animator.runtimeAnimatorController) return false;
+
         bool hitFromFront = Vector3.Dot(transform.forward, attackerPosition - transform.position) >= 0f;
-        // A hit to the front makes the enemy fall backward; a hit from behind makes it fall forward.
         string state = hitFromFront ? fallBackwardState : fallForwardState;
         AnimationClip clip = hitFromFront ? hitFromFrontClip : hitFromBackClip;
         int stateHash = Animator.StringToHash("Base Layer." + state);
         if (!clip || !animator.HasState(0, stateHash)) return false;
 
+        StopCharacterControl();
+
+        // Stop locomotion transitions, then crossfade from the currently displayed
+        // pose into the death state one second into its clip.
+        if (HasIntParameter(animator, "behaviorMode")) animator.SetInteger("behaviorMode", -1);
+        animator.SetFloat("deathForwardPlaybackSpeed", 1f);
+        animator.SetFloat("deathBackwardPlaybackSpeed", 1f);
+        animator.speed = 1f;
+        float startTime = Mathf.Min(deathClipStartTime, Mathf.Max(0f, clip.length - .05f));
+        StartCoroutine(PlayDeathAfterHang(stateHash, startTime, clip.length));
+        return true;
+    }
+
+    void StopCharacterControl()
+    {
         var agent = GetComponent<NavMeshAgent>();
         if (agent && agent.isActiveAndEnabled)
         {
@@ -40,25 +58,12 @@ public sealed class TVHeadDeathAnimation : MonoBehaviour
         if (ai) ai.enabled = false;
         var behavior = GetComponent<TVHeadEnemyBehavior>();
         if (behavior) behavior.StopForDeath();
-        // TVHeadAnimationTuning continuously writes animator parameters and restarts
-        // shortened loops. It must be stopped before the one-shot death pose begins.
+        var grounding = GetComponent<TVHeadGrounding>();
+        if (grounding) grounding.enabled = false;
         var tuning = GetComponent<TVHeadAnimationTuning>();
         if (tuning) tuning.enabled = false;
         var collider = GetComponent<Collider>();
         if (collider) collider.enabled = false;
-
-        // The locomotion controller has Any State transitions keyed by behaviorMode.
-        // Move it outside those values so none can interrupt this death state.
-        if (HasIntParameter(animator, "behaviorMode")) animator.SetInteger("behaviorMode", -1);
-        // Death states use parameterized state speed. The locomotion tuning component
-        // never writes these two parameters, so their controller defaults are zero.
-        animator.SetFloat("deathForwardPlaybackSpeed", 1f);
-        animator.SetFloat("deathBackwardPlaybackSpeed", 1f);
-        animator.speed = 1f;
-        animator.Play(stateHash, 0, 0f);
-        animator.Update(0f);
-        StartCoroutine(FinishAfter(clip.length / Mathf.Max(0.01f, animator.speed)));
-        return true;
     }
 
     static bool HasIntParameter(Animator target, string parameterName)
@@ -69,9 +74,12 @@ public sealed class TVHeadDeathAnimation : MonoBehaviour
         return false;
     }
 
-    IEnumerator FinishAfter(float duration)
+    IEnumerator PlayDeathAfterHang(int stateHash, float startTime, float clipLength)
     {
-        yield return new WaitForSeconds(Mathf.Max(0.1f, duration));
+        if (deathHangTime > 0f) yield return new WaitForSeconds(deathHangTime);
+        if (!animator) yield break;
+        animator.CrossFadeInFixedTime(stateHash, deathBlendDuration, 0, startTime);
+        yield return new WaitForSeconds(Mathf.Max(.1f, clipLength - startTime));
         if (health) health.FinishDeathAnimation();
         else Destroy(gameObject);
     }

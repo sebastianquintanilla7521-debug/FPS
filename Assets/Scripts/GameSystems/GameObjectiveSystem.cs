@@ -92,7 +92,7 @@ public sealed class GameObjectiveSystem : MonoBehaviour
 
     void OnGUI()
     {
-        if (Time.timeScale == 0f) return;
+        if (Time.timeScale == 0f || !GameHUDVisibility.Visible) return;
         float alpha = Mathf.Clamp01((Time.unscaledTime - changedAt) / .25f);
         GUI.color = new Color(1f, 1f, 1f, alpha);
         if (Time.unscaledTime < noticeUntil && !string.IsNullOrEmpty(notice))

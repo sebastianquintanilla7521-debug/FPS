@@ -28,7 +28,8 @@ public class PlayerInteractor : MonoBehaviour
         }
         if (promptText)
         {
-            if (focused == null) promptText.text = "";
+            promptText.enabled = GameHUDVisibility.Visible;
+            if (!GameHUDVisibility.Visible || focused == null) promptText.text = "";
             else if (!focused.CanInteract(inventory) && focused is IBlockedGameInteractable blocked) promptText.text = $"[{GameBindings.InteractLabel}] {blocked.BlockedPrompt}";
             else if (!focused.CanInteract(inventory)) promptText.text = "";
             else promptText.text = $"[{GameBindings.InteractLabel}] {focused.Prompt}";

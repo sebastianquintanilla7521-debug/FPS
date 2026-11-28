@@ -40,6 +40,7 @@ public class GameSessionManager : MonoBehaviour
     void Update()
     {
         if(!player)FindPlayer();
+        if(!menuOpen && GameBindings.Pressed(GameBindings.HudToggle)) GameHUDVisibility.Toggle();
         if(rebinding!=null && page==Page.Settings && Keyboard.current!=null)
             foreach(var key in Keyboard.current.allKeys)if(key.wasPressedThisFrame){Assign(rebinding,key.keyCode);rebinding=null;break;}
         if(menuOpen)
@@ -54,7 +55,7 @@ public class GameSessionManager : MonoBehaviour
     }
     void FindPlayer(){var go=GameObject.FindGameObjectWithTag("Player");if(go){player=go.transform;health=go.GetComponent<PlayerHealth>();inventory=go.GetComponent<GameInventory>();flashlight=go.GetComponentInChildren<FlashlightSystem>();weapons=go.GetComponent<WeaponSystem>();}}
     void ApplyMenuState(){Time.timeScale=menuOpen?0:1;Cursor.lockState=menuOpen?CursorLockMode.None:CursorLockMode.Locked;Cursor.visible=menuOpen;}
-    void Assign(string name,Key key){switch(name){case"Interact":GameBindings.Interact=key;break;case"Flashlight":GameBindings.Flashlight=key;break;case"Inventory":GameBindings.Inventory=key;break;case"Pause":GameBindings.Pause=key;break;case"Reload":GameBindings.Reload=key;break;case"Sprint":GameBindings.Sprint=key;break;case"Jump":GameBindings.Jump=key;break;case"Crouch":GameBindings.Crouch=key;break;case"Forward":GameBindings.Forward=key;break;case"Backward":GameBindings.Backward=key;break;case"Left":GameBindings.Left=key;break;case"Right":GameBindings.Right=key;break;case"Weapon1":GameBindings.Weapon1=key;break;case"Weapon2":GameBindings.Weapon2=key;break;}}
+    void Assign(string name,Key key){switch(name){case"Interact":GameBindings.Interact=key;break;case"Flashlight":GameBindings.Flashlight=key;break;case"Inventory":GameBindings.Inventory=key;break;case"Pause":GameBindings.Pause=key;break;case"HUD":GameBindings.HudToggle=key;break;case"Reload":GameBindings.Reload=key;break;case"Sprint":GameBindings.Sprint=key;break;case"Jump":GameBindings.Jump=key;break;case"Crouch":GameBindings.Crouch=key;break;case"Forward":GameBindings.Forward=key;break;case"Backward":GameBindings.Backward=key;break;case"Left":GameBindings.Left=key;break;case"Right":GameBindings.Right=key;break;case"Weapon1":GameBindings.Weapon1=key;break;case"Weapon2":GameBindings.Weapon2=key;break;}}
 
     void OnGUI()
     {
@@ -63,7 +64,7 @@ public class GameSessionManager : MonoBehaviour
     }
     void DrawHud()
     {
-        if(menuOpen)return;
+        if(menuOpen || !GameHUDVisibility.Visible)return;
         DrawPanel(new Rect(24,24,300,92),new Color(.035f,.045f,.055f,.9f));
         GUI.color=new Color(.92f,.91f,.84f); GUI.Label(new Rect(42,34,255,26),$"VITALS   {(health?health.Current:100)} / {(health?health.Maximum:100)}",Style(16,TextAnchor.MiddleLeft,true));
         DrawBar(new Rect(42,66,260,15),health?(float)health.Current/health.Maximum:1,new Color(.77f,.18f,.12f));
@@ -159,8 +160,8 @@ public class GameSessionManager : MonoBehaviour
     void DrawSettings(Rect r)
     {
         GUI.Label(new Rect(r.x,r.y,r.width,38),"CONTROLS",Style(21,TextAnchor.MiddleLeft,true));
-        string[] names={"Interact","Flashlight","Inventory","Pause","Reload","Weapon1","Weapon2","Sprint","Jump","Crouch","Forward","Backward","Left","Right"};
-        Key[] values={GameBindings.Interact,GameBindings.Flashlight,GameBindings.Inventory,GameBindings.Pause,GameBindings.Reload,GameBindings.Weapon1,GameBindings.Weapon2,GameBindings.Sprint,GameBindings.Jump,GameBindings.Crouch,GameBindings.Forward,GameBindings.Backward,GameBindings.Left,GameBindings.Right};
+        string[] names={"Interact","Flashlight","Inventory","Pause","HUD","Reload","Weapon1","Weapon2","Sprint","Jump","Crouch","Forward","Backward","Left","Right"};
+        Key[] values={GameBindings.Interact,GameBindings.Flashlight,GameBindings.Inventory,GameBindings.Pause,GameBindings.HudToggle,GameBindings.Reload,GameBindings.Weapon1,GameBindings.Weapon2,GameBindings.Sprint,GameBindings.Jump,GameBindings.Crouch,GameBindings.Forward,GameBindings.Backward,GameBindings.Left,GameBindings.Right};
         float rowH=27;for(int i=0;i<names.Length;i++){float y=r.y+43+i*rowH;GUI.color=new Color(.10f,.13f,.14f);GUI.DrawTexture(new Rect(r.x,y,r.width,rowH-2),Texture2D.whiteTexture);GUI.color=new Color(.84f,.86f,.80f);GUI.Label(new Rect(r.x+12,y,r.width*.55f,rowH-2),names[i],Style(12,TextAnchor.MiddleLeft,false));GUI.color=new Color(.95f,.73f,.35f);if(GUI.Button(new Rect(r.x+r.width-170,y+2,155,rowH-6),rebinding==names[i]?"PRESS KEY":values[i].ToString(),Style(11,TextAnchor.MiddleCenter,true)))rebinding=names[i];GUI.color=Color.white;}
         float optionY=r.y+47+names.Length*rowH;
         GUI.color=new Color(.84f,.86f,.80f);GUI.Label(new Rect(r.x,optionY,r.width,20),$"MASTER VOLUME  {Mathf.RoundToInt(GamePreferences.MasterVolume*100f)}%",Style(12,TextAnchor.MiddleLeft,true));

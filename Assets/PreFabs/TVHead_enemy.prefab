@@ -86,6 +86,7 @@ GameObject:
   - component: {fileID: 7524228915687856309}
   - component: {fileID: 2391352693781715230}
   - component: {fileID: 4497294425579400804}
+  - component: {fileID: 3329568422114619282}
   m_Layer: 0
   m_Name: TVHead_enemy
   m_TagString: Untagged
@@ -298,7 +299,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: aad22feb9088d59468708d3c49df9767, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyHealth
-  maxHealth: 240
+  maxHealth: 720
   batteryDropChance: 0.35
   batteryPickupPrefab: {fileID: 3137352649737736219, guid: 1d01e05cfb86813469936827b3b91b70, type: 3}
 --- !u!114 &907654321234567890
@@ -345,6 +346,8 @@ MonoBehaviour:
   hitFromBackClip: {fileID: 7400000, guid: a1a2dc0856d7e6f42975ffcc7cb9b93f, type: 2}
   fallForwardState: DeathForward
   fallBackwardState: DeathBackward
+  deathBlendDuration: 0.25
+  deathClipStartTime: 1
 --- !u!82 &2391352693781715230
 AudioSource:
   m_ObjectHideFlags: 0
@@ -461,6 +464,23 @@ MonoBehaviour:
   idleIntervalMin: 5
   idleIntervalMax: 11
   volume: 0.75
+--- !u!114 &3329568422114619282
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 165958629837198900}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c1fe64b115414ea2a8a850c3558a8e02, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TVHeadRagdoll
+  corpseLifetime: 8
+  maxDepenetrationVelocity: 0.25
+  impactImpulse: 2.5
+  downwardImpulse: 4
+  tumbleImpulse: 0.7
 --- !u!1 &239008522549763770
 GameObject:
   m_ObjectHideFlags: 0

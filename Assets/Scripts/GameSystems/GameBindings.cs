@@ -8,6 +8,7 @@ public static class GameBindings
     public static Key Flashlight { get => Read("Flashlight", Key.F); set => Write("Flashlight", value); }
     public static Key Inventory { get => Read("Inventory", Key.Tab); set => Write("Inventory", value); }
     public static Key Pause { get => Read("Pause", Key.Escape); set => Write("Pause", value); }
+    public static Key HudToggle { get => Read("HudToggle", Key.P); set => Write("HudToggle", value); }
     public static Key Reload { get => Read("Reload", Key.R); set => Write("Reload", value); }
     public static Key Sprint { get => Read("Sprint", Key.LeftShift); set => Write("Sprint", value); }
     public static Key Jump { get => Read("Jump", Key.Space); set => Write("Jump", value); }
