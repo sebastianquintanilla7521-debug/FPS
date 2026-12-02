@@ -32,6 +32,19 @@ public static class GameSaveSystem
     }
     public static bool HasStoryFlag(string id) { if(string.IsNullOrEmpty(id))return false;var flags=PlayerPrefs.GetString(StoryFlagsKey,"").Split('|');foreach(var flag in flags)if(flag==id)return true;return false; }
     public static void MarkStoryFlag(string id) { if(string.IsNullOrEmpty(id)||HasStoryFlag(id))return;var flags=PlayerPrefs.GetString(StoryFlagsKey,"");PlayerPrefs.SetString(StoryFlagsKey,string.IsNullOrEmpty(flags)?id:flags+"|"+id);PlayerPrefs.Save(); }
-    public static void Clear() { PlayerPrefs.DeleteKey(Slot); PlayerPrefs.DeleteKey(StoryFlagsKey); PlayerPrefs.Save(); ResumeOnSceneLoaded=false; ContinueAfterSceneLoad=false; SaveStateRestored?.Invoke(); }
+    public static void ResetRunProgress()
+    {
+        PlayerPrefs.DeleteKey(StoryFlagsKey);
+        PlayerPrefs.Save();
+        ResumeOnSceneLoaded = false;
+        ContinueAfterSceneLoad = false;
+        SaveStateRestored?.Invoke();
+    }
+
+    public static void Clear()
+    {
+        PlayerPrefs.DeleteKey(Slot);
+        ResetRunProgress();
+    }
 }
 

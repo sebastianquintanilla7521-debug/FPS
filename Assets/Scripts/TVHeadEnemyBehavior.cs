@@ -67,6 +67,8 @@ public class TVHeadEnemyBehavior : MonoBehaviour
     Transform leftHand;
     Transform rightHand;
     float chaseSpeed;
+    CharacterController directMovement;
+    float nextNavMeshCheck;
     float turnStartedAt;
     bool searchMoving;
     float stateEndsAt;
@@ -103,6 +105,53 @@ public class TVHeadEnemyBehavior : MonoBehaviour
     }
 
     // Called by EnemyAI after its original Vector3.Distance measurement.
+    public bool EnsureNavigation()
+    {
+        if (!agent.isOnNavMesh && Time.time >= nextNavMeshCheck)
+        {
+            nextNavMeshCheck = Time.time + 1f;
+            var filter = new NavMeshQueryFilter { agentTypeID = agent.agentTypeID, areaMask = agent.areaMask };
+            if (NavMesh.SamplePosition(transform.position, out var hit, 1.5f, filter)
+                && Mathf.Abs(hit.position.y - transform.position.y) < .75f
+                && !Physics.Linecast(transform.position + Vector3.up, hit.position + Vector3.up, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+                agent.Warp(hit.position);
+        }
+        if (!agent.isOnNavMesh) return false;
+        if (directMovement) directMovement.enabled = false;
+        return true;
+    }
+
+    // A placed enemy can still engage on an unbaked motel floor.
+    public bool TickOffMesh(Transform target, float range, float distance)
+    {
+        IsProvoked = distance <= (IsProvoked ? Mathf.Max(loseRange, range + .5f) : range);
+        if (!IsProvoked)
+        {
+            EnterState(BehaviorState.Idle);
+            return false;
+        }
+        lastKnownPosition = target.position;
+        if (!directMovement)
+        {
+            directMovement = gameObject.AddComponent<CharacterController>();
+            directMovement.height = agent.height;
+            directMovement.radius = agent.radius;
+            directMovement.center = Vector3.up * (agent.height * .5f);
+        }
+        directMovement.enabled = true;
+        Vector3 direction = Vector3.ProjectOnPlane(target.position - transform.position, Vector3.up).normalized;
+        if (direction.sqrMagnitude > 0f)
+            transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(direction), agent.angularSpeed * Time.deltaTime);
+        bool inReach = distance <= agent.stoppingDistance;
+        if (inReach && Physics.Linecast(transform.position + Vector3.up, target.position + Vector3.up,
+                out var obstruction, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+            inReach = obstruction.transform.IsChildOf(target);
+        if (inReach && State != BehaviorState.Attacking) ChooseAttack(target);
+        EnterState(inReach ? BehaviorState.Attacking : BehaviorState.Chasing);
+        directMovement.SimpleMove(inReach ? Vector3.zero : direction * chaseSpeed);
+        return inReach;
+    }
+
     // Returning true lets the professor's EngageTarget/ChaseTarget/AttackTarget run.
     public bool Tick(Transform target, float chaseRange, float distanceToTarget, NavMeshAgent navigation)
     {
@@ -391,6 +440,7 @@ public class TVHeadEnemyBehavior : MonoBehaviour
     void OnDisable()
     {
         if (!initialized) return;
+        if (directMovement) directMovement.enabled = false;
         StopNavigation();
         agent.speed = chaseSpeed;
         agent.updateRotation = true;

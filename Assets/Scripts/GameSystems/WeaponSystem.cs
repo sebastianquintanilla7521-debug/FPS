@@ -12,7 +12,7 @@ public class WeaponSystem : MonoBehaviour
     [SerializeField] Transform pistolVisual, pistolMuzzle;
     [SerializeField] Light muzzleFlash;
     [SerializeField] Text ammoText;
-    [Header("Starting Loadout")][SerializeField] bool startWithPistol = true, startWithShotgun = true;
+    [Header("Starting Loadout")][SerializeField, Min(0)] int startingSpareMagazines = 10;
     [Header("Pistol Damage")][SerializeField, Min(1)] int pistolBodyDamagePerShot = 80;
     [SerializeField, Min(1)] int pistolHeadshotDamagePerShot = 120;
     [SerializeField] float pistolRange = 80f, pistolFireDelay = .33f;
@@ -26,7 +26,7 @@ public class WeaponSystem : MonoBehaviour
     [SerializeField, Min(1)] int shotgunHeadshotDamagePerShell = 120;
     [SerializeField, Range(0, 30)] float shotgunSpreadDegrees = 8f;
     [SerializeField, Min(1)] int shotgunMagazineSize = 8;
-    [SerializeField, Min(0)] int shotgunReserve = 24;
+    int shotgunReserve;
     [SerializeField, Min(.05f)] float shellInsertSeconds = .32f;
     [Header("Scope")][SerializeField] float scopedFov = 25f, scopeTransitionSpeed = 8f;
 
@@ -48,10 +48,6 @@ public class WeaponSystem : MonoBehaviour
 
     void Awake()
     {
-        ownsPistol = startWithPistol; ownsShotgun = startWithShotgun;
-        pistolAmmo = ownsPistol ? pistolMagazineSize : 0; shotgunAmmo = ownsShotgun ? shotgunMagazineSize : 0;
-        if (!ownsPistol) pistolReserve = 0;
-        if (!ownsShotgun) shotgunReserve = 0;
         if (!playerCamera) playerCamera = GetComponentInChildren<Camera>();
         if (playerCamera) baseFov = playerCamera.fieldOfView;
         if (!muzzleFlash && playerCamera) muzzleFlash = playerCamera.GetComponentInChildren<Light>();
@@ -60,10 +56,7 @@ public class WeaponSystem : MonoBehaviour
         if (!shotgunView && playerCamera) shotgunView = playerCamera.GetComponentInChildren<ShotgunWeaponView>(true);
         if (shotgunView) { shotgunVisual = shotgunView.transform; shotgunView.UpdateAmmo(shotgunAmmo, shotgunReserve); }
         if (pistolVisual) pistolHipPosition = pistolVisual.localPosition;
-        if (ownsPistol) Select(WeaponSlot.Pistol);
-        else if (ownsShotgun) Select(WeaponSlot.Shotgun);
-        else { if (pistolVisual) pistolVisual.gameObject.SetActive(false); if (shotgunVisual) shotgunVisual.gameObject.SetActive(false); }
-        RefreshAmmoText();
+        ResetForNewGame();
     }
 
     void Update()
@@ -219,19 +212,26 @@ public class WeaponSystem : MonoBehaviour
     }
 
     void SetScope(bool value) { scoped = value; if (playerCamera && value) playerCamera.fieldOfView = scopedFov; }
-    public void AddShotgunAmmo(int amount) { shotgunReserve = Mathf.Clamp(shotgunReserve + Mathf.Max(0, amount), 0, 72); if (shotgunView) shotgunView.UpdateAmmo(shotgunAmmo, shotgunReserve); RefreshAmmoText(); }
+    public void AddShotgunAmmo(int amount)
+    {
+        int capacity = Mathf.Max(72, startingSpareMagazines * shotgunMagazineSize);
+        int freeSpace = Mathf.Max(0, capacity - shotgunReserve);
+        shotgunReserve += Mathf.Clamp(amount, 0, freeSpace);
+        if (shotgunView) shotgunView.UpdateAmmo(shotgunAmmo, shotgunReserve);
+        RefreshAmmoText();
+    }
     public void AcquireShotgun() { ownsShotgun = true; if (shotgunAmmo <= 0) shotgunAmmo = shotgunMagazineSize; if (shotgunView) shotgunView.UpdateAmmo(shotgunAmmo, shotgunReserve); Select(WeaponSlot.Shotgun); }
     public void AcquirePistol() { ownsPistol = true; if (pistolAmmo <= 0) pistolAmmo = pistolMagazineSize; Select(WeaponSlot.Pistol); }
     public void ResetForNewGame()
     {
-        ownsPistol = false; ownsShotgun = false;
-        pistolAmmo = pistolReserve = shotgunAmmo = shotgunReserve = 0;
-        reloading = false; scoped = false; selected = WeaponSlot.Pistol;
-        if (pistolVisual) pistolVisual.gameObject.SetActive(false);
-        if (shotgunVisual) shotgunVisual.gameObject.SetActive(false);
-        if (shotgunView) shotgunView.UpdateAmmo(0, 0);
+        if (reloadRoutine != null) StopCoroutine(reloadRoutine);
+        reloadRoutine = null;
+        reloading = false;
+        scoped = false;
+        scopeBlend = 0f;
+        nextShot = 0f;
         if (playerCamera) playerCamera.fieldOfView = baseFov;
-        RefreshAmmoText();
+        RestoreLoadout(false, 0, 0, true, shotgunMagazineSize, shotgunMagazineSize * startingSpareMagazines);
     }
     public void RestoreLoadout(bool pistol, int pistolLoaded, int pistolAmmoReserve, bool shotgun, int shotgunLoaded, int shotgunAmmoReserve)
     {

@@ -45,26 +45,8 @@ public static class CombatArenaSetup
         lightGo.transform.rotation = Quaternion.Euler(50f, -30f, 0f);
 
         var player = (GameObject)PrefabUtility.InstantiatePrefab(playerPrefab);
-        player.name = "Player - Combat Test (No Starting Gear)";
+        player.name = "Player - Combat Test";
         player.transform.SetPositionAndRotation(new Vector3(0, 0, -2.2f), Quaternion.identity);
-        var weapons = player.GetComponent<WeaponSystem>();
-        if (weapons)
-        {
-            var so = new SerializedObject(weapons);
-            so.FindProperty("startWithPistol").boolValue = false;
-            so.FindProperty("startWithShotgun").boolValue = false;
-            so.ApplyModifiedPropertiesWithoutUndo();
-                PrefabUtility.RecordPrefabInstancePropertyModifications(weapons);
-        }
-        var flashlight = player.GetComponentInChildren<FlashlightSystem>(true);
-        if (flashlight)
-        {
-            var so = new SerializedObject(flashlight);
-            so.FindProperty("startOwned").boolValue = false;
-            so.ApplyModifiedPropertiesWithoutUndo();
-            PrefabUtility.RecordPrefabInstancePropertyModifications(flashlight);
-        }
-
         var sessionPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(SessionPath);
         if (sessionPrefab)
         {

@@ -5,7 +5,7 @@ using UnityEngine;
 [InitializeOnLoad]
 public static class TVHeadPrefabTuning
 {
-    const int TargetHealth = 720;
+    internal const int TargetHealth = 200;
     static readonly string[] PrefabPaths =
     {
         "Assets/PreFabs/TVHead_enemy.prefab",
@@ -17,7 +17,7 @@ public static class TVHeadPrefabTuning
         EditorApplication.delayCall += ApplyToPrefabs;
     }
 
-    [MenuItem("Tools/Enemies/Apply TVHead 720 Health and Ragdoll")]
+    [MenuItem("Tools/Enemies/Apply TVHead Health and Ragdoll")]
     static void ApplyManually() => ApplyToPrefabs(true);
 
     static void ApplyToPrefabs() => ApplyToPrefabs(false);
@@ -64,7 +64,7 @@ public static class TVHeadPrefabTuning
         {
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
-            Debug.Log("TVHead prefabs updated: health set to 720 and ragdoll death enabled with authored animation as fallback.");
+            Debug.Log($"TVHead prefabs updated: health set to {TargetHealth} and ragdoll death enabled with authored animation as fallback.");
         }
     }
 }

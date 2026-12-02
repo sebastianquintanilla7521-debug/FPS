@@ -43,7 +43,7 @@ public class EnemyAI : MonoBehaviour
     void Update()
     {
         // Small setup safeguard; the tracking logic below follows the class example.
-        if (target == null || nma == null || !nma.isActiveAndEnabled || !nma.isOnNavMesh)
+        if (Time.timeScale == 0f || !target || !nma || !nma.isActiveAndEnabled)
             return;
 
         distanceToTarget = Vector3.Distance(target.position, transform.position);
@@ -51,12 +51,18 @@ public class EnemyAI : MonoBehaviour
         // Optional TVHead extension: the class example keeps its original behavior.
         if (tvHeadBehavior != null && tvHeadBehavior.isActiveAndEnabled)
         {
+            if (!tvHeadBehavior.EnsureNavigation())
+            {
+                if (tvHeadBehavior.TickOffMesh(target, chaseRange, distanceToTarget)) AttackTarget();
+                return;
+            }
             bool engage = tvHeadBehavior.Tick(target, chaseRange, distanceToTarget, nma);
             isProvoked = tvHeadBehavior.IsProvoked;
             if (engage) EngageTarget();
             return;
         }
 
+        if (!nma.isOnNavMesh) return;
         if (isProvoked)
         {
             EngageTarget();

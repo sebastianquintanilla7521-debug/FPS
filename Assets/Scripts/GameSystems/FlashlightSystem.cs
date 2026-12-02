@@ -5,14 +5,36 @@ public class FlashlightSystem : MonoBehaviour
     [SerializeField] Light beam;
     [SerializeField] float drainPerSecond = 1f;
     [SerializeField] float maxChargeSeconds = 120f;
-    [SerializeField] bool startOwned = true;
+    [SerializeField, Min(0f)] float muzzleClearance = .12f;
+    Camera playerCamera;
+    ShotgunWeaponView shotgun;
     public float Charge { get; private set; }
     public float MaxCharge => maxChargeSeconds;
     public bool IsOwned { get; private set; }
-    void Awake() { Charge = maxChargeSeconds; IsOwned = startOwned; if (!beam) beam = GetComponentInChildren<Light>(); if (beam && !IsOwned) beam.enabled = false; }
+    void Awake()
+    {
+        playerCamera = GetComponentInChildren<Camera>(true);
+        if (playerCamera)
+        {
+            var view = playerCamera.transform;
+            if (!beam) beam = view.Find("Flashlight")?.GetComponent<Light>();
+            shotgun = view.GetComponentInChildren<ShotgunWeaponView>(true);
+        }
+        ResetForNewGame();
+    }
+
+    void LateUpdate()
+    {
+        if (!beam || !playerCamera || !beam.enabled) return;
+        var view = playerCamera.transform;
+        float distance = playerCamera.nearClipPlane;
+        if (shotgun && shotgun.gameObject.activeInHierarchy)
+            distance = Mathf.Max(distance, Vector3.Dot(shotgun.MuzzlePoint.position - view.position, view.forward));
+        beam.transform.SetPositionAndRotation(view.position + view.forward * (distance + muzzleClearance), view.rotation);
+    }
     void Update() { if(Time.timeScale<=0)return;if (GameBindings.Pressed(GameBindings.Flashlight)) Toggle(); if (beam && beam.enabled) { Charge = Mathf.Max(0, Charge - drainPerSecond * Time.deltaTime); if (Charge <= 0) beam.enabled = false; } }
     public void Acquire() { IsOwned = true; }
-    public void ResetForNewGame() { IsOwned = false; Charge = maxChargeSeconds; if (beam) beam.enabled = false; }
+    public void ResetForNewGame() { IsOwned = true; Charge = maxChargeSeconds; if (beam) beam.enabled = false; }
     public void SetOwned(bool owned) { IsOwned = owned; if (beam && !owned) beam.enabled = false; }
     public void Toggle() { if (!IsOwned || !beam) return; if (beam.enabled) beam.enabled = false; else if (Charge > 0) beam.enabled = true; }
     public void Recharge(float amount) => Charge = Mathf.Clamp(Charge + amount, 0, maxChargeSeconds);

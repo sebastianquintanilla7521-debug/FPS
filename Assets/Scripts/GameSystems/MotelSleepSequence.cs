@@ -27,7 +27,6 @@ public sealed class MotelSleepSequence : MonoBehaviour, IGameInteractable
 
     void Reset() { var c = GetComponent<Collider>(); if (c) c.isTrigger = true; }
     void Awake() { if (!dayNightCycle) dayNightCycle = MotelDayNightCycle.Instance; }
-
     public void Interact(GameInventory inventory)
     {
         if (busy) return;

@@ -32,7 +32,7 @@ public static class TVHeadHealthDisplaySetup
 
             var health = root.GetComponent<EnemyHealth>();
             var healthSerialized = new SerializedObject(health);
-            healthSerialized.FindProperty("maxHealth").intValue = 240;
+            healthSerialized.FindProperty("maxHealth").intValue = TVHeadPrefabTuning.TargetHealth;
             healthSerialized.ApplyModifiedPropertiesWithoutUndo();
             var serialized = new SerializedObject(display);
             serialized.FindProperty("health").objectReferenceValue = health;

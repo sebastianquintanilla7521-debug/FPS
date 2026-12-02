@@ -32,7 +32,8 @@ public sealed class EnemyPlayerAutoTarget : MonoBehaviour
         if (!enemyAI) enemyAI = GetComponent<EnemyAI>();
         if (!enemyAI || string.IsNullOrEmpty(playerTag)) return;
 
-        GameObject player = GameObject.FindGameObjectWithTag(playerTag);
+        var motor = FindFirstObjectByType<SimpleFpsMotor>();
+        GameObject player = motor && motor.CompareTag(playerTag) ? motor.gameObject : GameObject.FindGameObjectWithTag(playerTag);
         if (!player) return;
 
         currentTarget = player.transform;

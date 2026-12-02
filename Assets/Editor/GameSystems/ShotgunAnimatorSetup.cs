@@ -141,7 +141,10 @@ public static class ShotgunAnimatorSetup
         clip.name = clipName;
         clip.frameRate = 30f;
         SetLoop(clip, loop);
-        SetVectorCurves(clip, position, euler, new[] { 0f }, new[] { position }, new[] { euler });
+        if (path == IdlePath)
+            SetVectorCurves(clip, position, euler, new[] { 0f, .8f }, new[] { position, position }, new[] { euler, euler });
+        else
+            SetVectorCurves(clip, position, euler, new[] { 0f }, new[] { position }, new[] { euler });
         EditorUtility.SetDirty(clip);
         return clip;
     }

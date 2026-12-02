@@ -59,7 +59,7 @@ public class ShotgunWeaponView : MonoBehaviour
         muzzleFlashLight.enabled = false;
     }
 
-    void Update()
+    void LateUpdate()
     {
         if (!animator || !playerController || !hasMoveSpeedParameter) return;
         Vector3 velocity = playerController.velocity;

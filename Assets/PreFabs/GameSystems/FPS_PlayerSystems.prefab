@@ -26,7 +26,7 @@ Transform:
   m_GameObject: {fileID: 1170895127266031234}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.25, y: -0.2, z: 0.35}
+  m_LocalPosition: {x: 0, y: 0, z: 1}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -643,7 +643,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 21a587657bfec604d8fc2a35ae9bbf5e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FlashlightSystem
-  beam: {fileID: 0}
+  beam: {fileID: 3357811545438055928}
   drainPerSecond: 1
   maxChargeSeconds: 120
 --- !u!114 &3145694375748008741
@@ -663,8 +663,7 @@ MonoBehaviour:
   pistolMuzzle: {fileID: 2689241495773559862}
   muzzleFlash: {fileID: 1816880425352390950}
   ammoText: {fileID: 0}
-  startWithPistol: 1
-  startWithShotgun: 1
+  startingSpareMagazines: 10
   pistolBodyDamagePerShot: 80
   pistolHeadshotDamagePerShot: 120
   pistolRange: 80
@@ -679,7 +678,6 @@ MonoBehaviour:
   shotgunHeadshotDamagePerShell: 120
   shotgunSpreadDegrees: 8
   shotgunMagazineSize: 8
-  shotgunReserve: 24
   shellInsertSeconds: 0.1
   scopedFov: 25
   scopeTransitionSpeed: 8
