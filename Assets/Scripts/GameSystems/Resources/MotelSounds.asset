@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e32ced0da2894226a50fdc5c2044fa4d, type: 3}
+  m_Name: MotelSounds
+  m_EditorClassIdentifier: 
+  shot: {fileID: 8300000, guid: e209c54848e48994eba125d0bee02281, type: 3}
+  rack: {fileID: 8300000, guid: c94818f33d3bb17478b0513b91b616e4, type: 3}
+  drawer: {fileID: 8300000, guid: 1867ba699a68bc94bbf41b7884292d0b, type: 3}
+  door: {fileID: 8300000, guid: 993ce6370244ecb4a90f7a3059f623d6, type: 3}
+  pickup: {fileID: 8300000, guid: e6451bdff6a32b748a591e496997cf58, type: 3}
+  steps: {fileID: 8300000, guid: 977c01cbdf6d3e8448e472b9249842fb, type: 3}
+  wind: {fileID: 8300000, guid: 1cdddfe689d0a084ea83d576d55e6fdb, type: 3}
+  pool: {fileID: 8300000, guid: 8c95f2d87e83f9442aa6b153e912e98e, type: 3}
+  chase: {fileID: 8300000, guid: dd53328b67c03a74ea28b3de44d32cce, type: 3}
+  tvIdle: {fileID: 8300000, guid: 8f7892bae12b3524fb426e91a7a2ea7b, type: 3}
+  tvAttack: {fileID: 8300000, guid: c0a9f83a783d81f42ba7b3d17b0e0dc4, type: 3}

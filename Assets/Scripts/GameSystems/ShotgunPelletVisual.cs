@@ -34,7 +34,7 @@ public sealed class ShotgunPelletVisual : MonoBehaviour
         var pellet = GameObject.CreatePrimitive(PrimitiveType.Sphere);
         pellet.name = "Shotgun Pellet Visual";
         var collider = pellet.GetComponent<Collider>();
-        if (collider) Destroy(collider);
+        if (collider) { collider.enabled = false; Destroy(collider); }
         pellet.transform.position = origin;
         pellet.transform.localScale = Vector3.one * diameter;
         var renderer = pellet.GetComponent<Renderer>();
@@ -70,6 +70,8 @@ public sealed class ShotgunPelletVisual : MonoBehaviour
         visual.trail = line;
         Active.Add(visual);
     }
+
+    internal static Material StreakMaterial { get { EnsureMaterial(); return sharedMaterial; } }
 
     static void EnsureMaterial()
     {

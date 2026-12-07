@@ -5,6 +5,7 @@ public class EnemyHealth : MonoBehaviour
     [SerializeField] int maxHealth = 60;
     [SerializeField, Range(0,1)] float batteryDropChance = .35f;
     [SerializeField] GameObject batteryPickupPrefab;
+    [SerializeField] GameObject shotgunAmmoPickupPrefab;
     int current;
     bool dying;
     public int Current => current;
@@ -30,14 +31,16 @@ public class EnemyHealth : MonoBehaviour
         Died?.Invoke();
         var audioProfile = GetComponent<EnemyAudioProfile>();
         if(audioProfile)audioProfile.PlayDeath();else GameAudioDirector.Play(GameAudioCue.EnemyDeath, transform.position);
-        if (batteryPickupPrefab && Random.value < batteryDropChance)
-            SpawnBatteryDrop();
+        if (TryGetComponent<RotaryStalker>(out _) && shotgunAmmoPickupPrefab)
+            SpawnDrop(shotgunAmmoPickupPrefab);
+        else if (TryGetComponent<TVHeadEnemyBehavior>(out _) && batteryPickupPrefab && Random.value < batteryDropChance)
+            SpawnDrop(batteryPickupPrefab);
         var deathAnimation = GetComponent<TVHeadDeathAnimation>();
         if (deathAnimation && deathAnimation.TryPlay(attackerPosition)) return;
         Destroy(gameObject);
     }
 
-    void SpawnBatteryDrop()
+    void SpawnDrop(GameObject pickup)
     {
         // Place loot beside the enemy, then snap it to the first floor surface below.
         // Spawning at the enemy pivot can leave it inside the body/collider; that can
@@ -62,7 +65,7 @@ public class EnemyHealth : MonoBehaviour
             }
         }
         dropPosition.y = floorY + .25f;
-        Instantiate(batteryPickupPrefab, dropPosition, Quaternion.Euler(0f, Random.Range(0f, 360f), 0f));
+        Instantiate(pickup, dropPosition, Quaternion.Euler(0f, Random.Range(0f, 360f), 0f));
     }
 
     public void FinishDeathAnimation() => Destroy(gameObject);

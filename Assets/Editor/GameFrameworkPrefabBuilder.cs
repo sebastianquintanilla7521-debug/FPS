@@ -45,7 +45,6 @@ public static class GameFrameworkPrefabBuilder
         BuildDeathBoundary();
         BuildPlayerCollisionBoundary();
         BuildWaterVolume();
-        BuildDrawer();
         BuildPhysicsCrate();
         BuildDestructibleCrate();
         BuildRadio();
@@ -254,20 +253,6 @@ public static class GameFrameworkPrefabBuilder
         SavePrefab(root, "Optional_WaterVolume");
     }
 
-    static void BuildDrawer()
-    {
-        var root = GameObject.CreatePrimitive(PrimitiveType.Cube); root.name = "Drawer_Cabinet";
-        root.transform.localScale = new Vector3(1.15f, .95f, .65f); root.GetComponent<Renderer>().sharedMaterial = GetMaterial("Cabinet_Walnut", new Color(.25f,.15f,.1f));
-        var tray = Cube("Drawer_Tray", new Vector3(.85f,.18f,.38f), new Color(.35f,.23f,.15f), root.transform, new Vector3(0f,.16f,.25f)); RemoveCollider(tray);
-        var front = Cube("Drawer_Front", new Vector3(.92f,.28f,.08f), new Color(.38f,.24f,.14f), root.transform, new Vector3(0f,.16f,.32f)); RemoveCollider(front);
-        var handle = GameObject.CreatePrimitive(PrimitiveType.Cylinder); handle.name="Brass_Handle";handle.transform.SetParent(front.transform,false);handle.transform.localScale=new Vector3(.025f,.11f,.025f);handle.transform.localRotation=Quaternion.Euler(90f,0f,0f);handle.GetComponent<Renderer>().sharedMaterial=GetMaterial("Cabinet_Brass",new Color(.75f,.56f,.24f));RemoveCollider(handle);
-        var drawer = root.AddComponent<DrawerInteractable>();
-        var so = new SerializedObject(drawer); so.FindProperty("movingPart").objectReferenceValue=front.transform; so.FindProperty("openOffset").vector3Value=new Vector3(0f,0f,.36f); so.FindProperty("moveSpeed").floatValue=3.5f;
-        var battery = AssetDatabase.LoadAssetAtPath<GameObject>(Root+"/BatteryPickup.prefab");
-        if(battery){var loot=(GameObject)PrefabUtility.InstantiatePrefab(battery);loot.name="Hidden_Battery_Loot";loot.transform.SetParent(front.transform,false);loot.transform.localPosition=new Vector3(0f,.14f,0f);so.FindProperty("revealWhenOpened").arraySize=1;so.FindProperty("revealWhenOpened").GetArrayElementAtIndex(0).objectReferenceValue=loot;}
-        so.ApplyModifiedPropertiesWithoutUndo(); SavePrefab(root,"Drawer_Cabinet");
-    }
-
     static void BuildPhysicsCrate()
     {
         var root=GameObject.CreatePrimitive(PrimitiveType.Cube);root.name="PhysicsProp_Crate";root.transform.localScale=new Vector3(.7f,.7f,.7f);root.GetComponent<Renderer>().sharedMaterial=GetMaterial("Physics_Crate",new Color(.34f,.22f,.12f));
@@ -289,6 +274,7 @@ public static class GameFrameworkPrefabBuilder
 
     static void BuildOpeningKit()
     {
+        if (AssetDatabase.LoadAssetAtPath<GameObject>(Root + "/MotelOpeningKit.prefab")) return;
         var root = new GameObject("MotelOpeningKit");
         var car = new GameObject("StalledCarPlaceholder"); car.transform.SetParent(root.transform,false);
         Cube("Car_Body",new Vector3(2f,.55f,4f),new Color(.35f,.31f,.23f),car.transform,new Vector3(0f,.55f,0f));
@@ -298,20 +284,39 @@ public static class GameFrameworkPrefabBuilder
 
         var reception = new GameObject("ReceptionCounterAndPhone"); reception.transform.SetParent(root.transform,false); reception.transform.localPosition=new Vector3(0f,0f,9f);
         Cube("Counter",new Vector3(3.5f,1.15f,.8f),new Color(.25f,.16f,.12f),reception.transform,new Vector3(0f,.58f,0f));
-        var phone=GameObject.CreatePrimitive(PrimitiveType.Cube);phone.name="RingingRotaryPhone";phone.transform.SetParent(reception.transform,false);phone.transform.localScale=new Vector3(.32f,.2f,.27f);phone.transform.localPosition=new Vector3(-.65f,1.28f,0f);phone.GetComponent<Renderer>().sharedMaterial=GetMaterial("Phone_Black",new Color(.08f,.075f,.07f));
+        var phone = new GameObject("RingingRotaryPhone");
+        phone.transform.SetParent(reception.transform, false);
+        phone.transform.localPosition = new Vector3(-.65f, 1.28f, 0f);
+        var hitbox = phone.AddComponent<BoxCollider>();
+        hitbox.size = new Vector3(.72f, .35f, .60f);
+        hitbox.isTrigger = true;
+        var closedModel = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Models/RotaryPhoneClosed.fbx");
+        var visual = (GameObject)PrefabUtility.InstantiatePrefab(closedModel, phone.transform);
+        visual.transform.localScale = Vector3.one * 2f;
+        visual.transform.localPosition = Vector3.down * .125f;
+        visual.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
         var source=phone.AddComponent<AudioSource>();source.spatialBlend=1f;source.maxDistance=12f;source.loop=true;
-        var proximity=phone.AddComponent<SphereCollider>();proximity.isTrigger=true;proximity.radius=4.5f;phone.AddComponent<ProximityAudioTrigger>();
+        source.clip = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/MorningPhone/Ring.wav");
+        var proximity=phone.AddComponent<SphereCollider>();proximity.isTrigger=true;proximity.radius=1.44f;phone.AddComponent<ProximityAudioTrigger>();
         var storySource=phone.AddComponent<AudioSource>();storySource.spatialBlend=.85f;storySource.maxDistance=16f;storySource.playOnAwake=false;
         var radio=phone.AddComponent<RadioInteractable>();
 
         var keyPrefab=AssetDatabase.LoadAssetAtPath<GameObject>(Root+"/KeyPickup.prefab");
-        GameObject key=null;
-        if(keyPrefab){key=(GameObject)PrefabUtility.InstantiatePrefab(keyPrefab);key.name="ReceptionRoomKey_WaitsForVoiceLine";key.transform.SetParent(root.transform,false);key.SetActive(false);}
         var keySpot=new GameObject("KeyCounterSpawn").transform;keySpot.SetParent(reception.transform,false);keySpot.localPosition=new Vector3(.72f,1.24f,.05f);
+        GameObject key = null;
+        if (keyPrefab)
+        {
+            key = (GameObject)PrefabUtility.InstantiatePrefab(keyPrefab, keySpot);
+            key.name = "ReceptionRoomKey";
+            key.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
+        }
         var story=new GameObject("ReceptionStoryTrigger");story.transform.SetParent(root.transform,false);story.transform.localPosition=new Vector3(0f,1f,6.8f);
         var trigger=story.AddComponent<BoxCollider>();trigger.isTrigger=true;trigger.size=new Vector3(5f,3f,4f);
         var sequence=story.AddComponent<StorySequenceTrigger>();
-        var seq=new SerializedObject(sequence);seq.FindProperty("objectiveOnEnterId").stringValue="InvestigatePhone";seq.FindProperty("voiceSource").objectReferenceValue=storySource;seq.FindProperty("subtitle").stringValue="I'm sorry, I had a bit of an emergency. You're free to go to your room.";seq.FindProperty("subtitleSeconds").floatValue=4.5f;seq.FindProperty("keyReward").objectReferenceValue=key;seq.FindProperty("keySpawnPoint").objectReferenceValue=keySpot;seq.FindProperty("nextObjectiveId").stringValue="CollectRoomKey";seq.FindProperty("nextObjective").stringValue="Pick up the glowing room key.";seq.ApplyModifiedPropertiesWithoutUndo();
+        var ringData = new SerializedObject(phone.GetComponent<ProximityAudioTrigger>());
+        ringData.FindProperty("phoneCall").objectReferenceValue = sequence;
+        ringData.ApplyModifiedPropertiesWithoutUndo();
+        var seq=new SerializedObject(sequence);seq.FindProperty("requirePhoneAnswer").boolValue=true;seq.FindProperty("objectiveOnEnterId").stringValue="InvestigatePhone";seq.FindProperty("voiceSource").objectReferenceValue=storySource;seq.FindProperty("subtitle").stringValue="I'm sorry, I had a bit of an emergency. You're free to go to your room.";seq.FindProperty("subtitleSeconds").floatValue=4.5f;seq.FindProperty("keyReward").objectReferenceValue=key;seq.FindProperty("nextObjectiveId").stringValue="CollectRoomKey";seq.FindProperty("nextObjective").stringValue="Pick up the glowing room key.";seq.ApplyModifiedPropertiesWithoutUndo();
         var radioSo=new SerializedObject(radio);radioSo.FindProperty("recording").objectReferenceValue=null;radioSo.FindProperty("transcript").stringValue="They stepped out, but left your room key for you.";radioSo.FindProperty("subtitleSeconds").floatValue=5f;radioSo.FindProperty("audioOutput").objectReferenceValue=storySource;radioSo.ApplyModifiedPropertiesWithoutUndo();
         if(key)
         {

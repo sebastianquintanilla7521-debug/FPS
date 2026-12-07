@@ -12,7 +12,7 @@ public class GameSessionManager : MonoBehaviour
     [SerializeField] MotelIntroSequence introSequence;
     [SerializeField] PlayerStartMarker playerStartMarker;
     PlayerHealth health; GameInventory inventory; FlashlightSystem flashlight; WeaponSystem weapons;
-    bool menuOpen, titleScreen, endingScreen; Page page; string rebinding;
+    bool menuOpen, titleScreen, endingScreen, gameOver; Page page; string rebinding;
     Texture2D titleArtwork;
     Vector3 startPosition; Quaternion startRotation;
 
@@ -25,6 +25,7 @@ public class GameSessionManager : MonoBehaviour
     {
         titleArtwork = Resources.Load<Texture2D>("sebastian-quintanilla-highresscreenshot00001");
         GamePreferences.Apply();
+        if (!GameAudioDirector.Instance) gameObject.AddComponent<GameAudioDirector>();
         FindPlayer();
         if (!introSequence) introSequence = FindFirstObjectByType<MotelIntroSequence>();
         var marker=playerStartMarker ? playerStartMarker : FindFirstObjectByType<PlayerStartMarker>();
@@ -40,6 +41,7 @@ public class GameSessionManager : MonoBehaviour
     }
     void Update()
     {
+        if (endingScreen || gameOver) return;
         if(!player)FindPlayer();
         if(!menuOpen && GameBindings.Pressed(GameBindings.HudToggle)) GameHUDVisibility.Toggle();
         if(rebinding!=null && page==Page.Settings && Keyboard.current!=null)
@@ -71,25 +73,34 @@ public class GameSessionManager : MonoBehaviour
 
     void OnDestroy()
     {
+        AudioListener.pause = false;
         if (health) health.Died -= OnPlayerDeath;
     }
-    void ApplyMenuState(){Time.timeScale=menuOpen?0:1;Cursor.lockState=menuOpen?CursorLockMode.None:CursorLockMode.Locked;Cursor.visible=menuOpen;}
+    void ApplyMenuState(){AudioListener.pause = menuOpen;Time.timeScale=menuOpen?0:1;Cursor.lockState=menuOpen?CursorLockMode.None:CursorLockMode.Locked;Cursor.visible=menuOpen;}
     void Assign(string name,Key key){switch(name){case"Interact":GameBindings.Interact=key;break;case"Flashlight":GameBindings.Flashlight=key;break;case"Pause":GameBindings.Pause=key;break;case"HUD":GameBindings.HudToggle=key;break;case"Reload":GameBindings.Reload=key;break;case"Sprint":GameBindings.Sprint=key;break;case"Jump":GameBindings.Jump=key;break;case"Crouch":GameBindings.Crouch=key;break;case"Forward":GameBindings.Forward=key;break;case"Backward":GameBindings.Backward=key;break;case"Left":GameBindings.Left=key;break;case"Right":GameBindings.Right=key;break;case"Weapon1":GameBindings.Weapon1=key;break;case"Weapon2":GameBindings.Weapon2=key;break;}}
 
     void OnGUI()
     {
         DrawHud(); if(!menuOpen)return;
         GUI.depth = -100;
-        if (titleScreen && page == Page.Home) DrawTitle();
+        if (gameOver || endingScreen)
+        {
+            GUI.depth = -2000;
+            GUI.color = Color.black;
+            GUI.DrawTexture(new Rect(0, 0, Screen.width, Screen.height), Texture2D.whiteTexture);
+            GUI.color = Color.white;
+            float y = Screen.height * .5f;
+            GUI.Label(new Rect(0, y - 78, Screen.width, 66), gameOver ? "GAME OVER" : "YOU ESCAPED", Style(38, TextAnchor.MiddleCenter, true));
+            ActionButton(new Rect((Screen.width - 220) * .5f, y + 16, 220, 48), "BACK TO TITLE", ExitRun);
+            if (endingScreen) ActionButton(new Rect((Screen.width - 220) * .5f, y + 78, 220, 48), "PLAY AGAIN", StartNewGame);
+        }
+        else if (titleScreen && page == Page.Home) DrawTitle();
         else { DrawMenuBackdrop(); DrawMenuFrame(); }
     }
     void DrawHud()
     {
         if(menuOpen || !GameHUDVisibility.Visible)return;
-        DrawPanel(new Rect(24,24,300,92),new Color(.035f,.045f,.055f,.9f));
-        GUI.color=new Color(.92f,.91f,.84f); GUI.Label(new Rect(42,34,255,26),$"VITALS   {(health?health.Current:100)} / {(health?health.Maximum:100)}",Style(16,TextAnchor.MiddleLeft,true));
-        DrawBar(new Rect(42,66,260,15),health?(float)health.Current/health.Maximum:1,new Color(.77f,.18f,.12f));
-        if(flashlight && flashlight.IsOwned)
+        if(flashlight && flashlight.IsOwned && flashlight.HasBeenUsed)
         {
             float charge=flashlight.Charge, max=flashlight.MaxCharge;
             DrawPanel(new Rect(24,Screen.height-82,300,56),new Color(.035f,.045f,.055f,.9f));
@@ -201,11 +212,18 @@ public class GameSessionManager : MonoBehaviour
     void OpenOptions(){page=Page.Settings;rebinding=null;}
     void QuitGame(){Application.Quit();}
     public void ShowCredits(){page=Page.Credits;menuOpen=true;ApplyMenuState();}
-    public void ShowEnding(){endingScreen=true;titleScreen=false;page=Page.Credits;menuOpen=true;ApplyMenuState();}
+    public void ShowEnding(){if(gameOver)return;endingScreen=true;titleScreen=false;page=Page.Credits;menuOpen=true;ApplyMenuState();}
     void OnPlayerDeath()
     {
-        if (freshRunAfterReload) return;
-        freshRunAfterReload = true;
+        if (endingScreen || gameOver) return;
+        gameOver = true;
+        menuOpen = true;
+        ApplyMenuState();
+    }
+    void ExitRun()
+    {
+        hasStartedRun = false;
+        freshRunAfterReload = false;
         GameSaveSystem.ResetRunProgress();
         SceneManager.LoadScene(0, LoadSceneMode.Single);
     }

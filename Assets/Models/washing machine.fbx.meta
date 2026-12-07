@@ -3,7 +3,12 @@ guid: cc6bc19820848ef408c2ec9a9911ffd9
 ModelImporter:
   serializedVersion: 24501
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: laundrySet
+    second: {fileID: 2100000, guid: b8736a7aee484550b02df0553ff78fb0, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

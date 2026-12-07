@@ -3,7 +3,12 @@ guid: 9584f5509a2f5b947900b4a3e8535f90
 ModelImporter:
   serializedVersion: 24501
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: toprightcornerroof
+    second: {fileID: 2100000, guid: 68fe2fa5b77f28b4ab12004534ce8d59, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

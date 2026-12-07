@@ -3,7 +3,17 @@ guid: 3b299d94c760812418d130f2069baaa0
 ModelImporter:
   serializedVersion: 24501
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: door2
+    second: {fileID: 2100000, guid: c0f235396c14461438f158af9eb438d3, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: handle
+    second: {fileID: 2100000, guid: bf2f432265512a74484dda37a43f1142, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

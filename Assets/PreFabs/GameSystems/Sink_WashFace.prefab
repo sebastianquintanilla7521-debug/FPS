@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 6449502763648315173}
   - component: {fileID: 7500631416082166235}
   - component: {fileID: 4216386981504257196}
+  - component: {fileID: 11451001}
   m_Layer: 0
   m_Name: Sink_WashFace
   m_TagString: Untagged
@@ -151,3 +152,17 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 14d4b5337da6e5d4197c2b460f820559, type: 3}
   m_PrefabInstance: {fileID: 804703180031826419}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &11451001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3152198181352105862}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6bcc918a704648068fb2aa6c63784261, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SinkWashSequence
+  basinCenter: {x: 0, y: 0.88, z: 0}
+  splash: {fileID: 8300000, guid: 24f42d816bdb47708061a0e49bb407cf, type: 3}

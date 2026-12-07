@@ -28,6 +28,7 @@ public sealed class GameObjectiveSystem : MonoBehaviour
     string notice;
     float changedAt;
 
+    public bool HideObjectiveHud { get; set; }
     public IReadOnlyList<ObjectiveRecord> Objectives => objectives;
     public string CurrentObjective
     {
@@ -37,13 +38,14 @@ public sealed class GameObjectiveSystem : MonoBehaviour
     void Awake() { Instance = this; }
     void OnDestroy() { if (Instance == this) Instance = null; }
 
-    public void SetObjective(string id, string text)
+    public void SetObjective(string id, string text, bool prioritize = false)
     {
         if (string.IsNullOrWhiteSpace(id) || string.IsNullOrWhiteSpace(text)) return;
         var found = objectives.Find(x => x != null && x.id == id);
         if (found == null) { found = new ObjectiveRecord { id = id }; objectives.Add(found); }
         if (found.complete) return;
         found.text = text;
+        if (prioritize) { objectives.Remove(found); objectives.Insert(0, found); }
         notice = "NEW OBJECTIVE";
         noticeUntil = Time.unscaledTime + notificationSeconds;
         changedAt = Time.unscaledTime;
@@ -70,7 +72,7 @@ public sealed class GameObjectiveSystem : MonoBehaviour
 
     public void ResetObjectives()
     {
-        objectives.Clear(); notice = string.Empty; subtitle = string.Empty;
+        HideObjectiveHud = false; objectives.Clear(); notice = string.Empty; subtitle = string.Empty;
     }
 
     public string CaptureSaveState()
@@ -95,12 +97,12 @@ public sealed class GameObjectiveSystem : MonoBehaviour
         if (Time.timeScale == 0f || !GameHUDVisibility.Visible) return;
         float alpha = Mathf.Clamp01((Time.unscaledTime - changedAt) / .25f);
         GUI.color = new Color(1f, 1f, 1f, alpha);
-        if (Time.unscaledTime < noticeUntil && !string.IsNullOrEmpty(notice))
+        if (!HideObjectiveHud && Time.unscaledTime < noticeUntil && !string.IsNullOrEmpty(notice))
         {
             GUI.color = new Color(.92f, .68f, .27f, 1f);
             GUI.Label(new Rect(Screen.width - 365, 34, 330, 24), notice, new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleRight, fontSize = 12, fontStyle = FontStyle.Bold });
         }
-        string current = CurrentObjective;
+        string current = HideObjectiveHud ? string.Empty : CurrentObjective;
         if (!string.IsNullOrEmpty(current))
         {
             GUI.color = new Color(.035f, .045f, .05f, .84f);

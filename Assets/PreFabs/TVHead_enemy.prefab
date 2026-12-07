@@ -190,7 +190,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyAI
   target: {fileID: 0}
-  chaseRange: 5
+  chaseRange: 10
   attackDamage: 15
   attackCooldown: 1.25
 --- !u!114 &1533628399766901597
@@ -205,7 +205,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 96ded3a6c759ce6408faaba4dd62a84a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TVHeadEnemyBehavior
-  loseRange: 12
+  loseRange: 24
   searchDuration: 60
   searchRadius: 6
   searchSpeed: 1.2

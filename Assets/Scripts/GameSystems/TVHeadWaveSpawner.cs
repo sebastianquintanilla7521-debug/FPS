@@ -35,7 +35,7 @@ public class TVHeadWaveSpawner : MonoBehaviour
                 alive.Add(enemy);
                 var ai = enemy.GetComponent<EnemyAI>();
                 var player = GameObject.FindGameObjectWithTag("Player");
-                if (ai) { ai.SetChaseRange(30f); if (player) ai.SetTarget(player.transform); }
+                if (ai && player) ai.SetTarget(player.transform);
                 var health = enemy.GetComponent<EnemyHealth>();
                 if (health) health.ConfigureBatteryDrop(batteryPickupPrefab, batteryDropChance);
                 yield return new WaitForSeconds(spawnInterval);

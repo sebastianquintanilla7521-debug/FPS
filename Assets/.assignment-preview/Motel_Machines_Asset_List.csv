@@ -1,0 +1,32 @@
+﻿Section,Name,Filename,Description,Asset type,Animations,Priority
+Rooms and set dressing,Lobby,room_lobby.fbx,Give the entrance a checkerboard floor with an open lane around the front desk.,3D room,Static,High
+Rooms and set dressing,Guest room,room_guest.fbx,Leave space around the foot of the bed for a drawn route. Use faded floral wallpaper.,3D room,Static,Medium
+Rooms and set dressing,Hallway,room_hall.fbx,Build a straight corridor section with matching ends so several copies join without a seam.,3D room,Static,High
+Rooms and set dressing,Pool room,room_pool.fbx,Sink an empty pool into the tiled floor. Keep its raised edge visible from above.,3D room,Static,Medium
+Rooms and set dressing,Support column,prop_column.fbx,Use a square concrete post with a dark base so its footprint is easy to steer around.,3D prop,Static,High
+Rooms and set dressing,Motel door,prop_door.fbx,Set the pivot at the hinge of a wood door with a brass handle.,3D prop,"Open, close",High
+Rooms and set dressing,Bed,prop_bed.fbx,Build a low wood frame with a faded blanket and leave the underside dark.,3D prop,Static,Medium
+Rooms and set dressing,Front desk,prop_desk.fbx,Curve the cream laminate counter at one end to lead the eye around the corner.,3D prop,Static,Medium
+Rooms and set dressing,Lobby chair,prop_chair.fbx,Expose worn wood at the edges of the turquoise seat.,3D prop,Static,Low
+Rooms and set dressing,Table lamp,prop_lamp.fbx,Give the brass lamp a yellow fabric shade that looks warm even from across the room.,3D prop,Static,Low
+Rooms and set dressing,Surface atlas,tex_surfaces.png,"Pack wood grain, painted plaster, brushed metal and pool tile into four reusable sections.",2D texture,Static,Medium
+Units and combat,Maintenance robot,unit_caretaker.fbx,Build a compact cream robot with a turquoise stripe and a blaster arm visible from above.,3D avatar,"Idle, move, aim, fire",High
+Units and combat,TV Head,enemy_tv.fbx,Give the tallest enemy a boxy CRT head. It raises one long arm before firing.,3D enemy,"Idle, walk, raise arm, fire, flinch, buckle",High
+Units and combat,Rotary Phone,enemy_phone.fbx,Let a squat rotary phone scuttle on cords. The receiver swings forward to strike.,3D enemy,"Idle, crawl, wind up, strike, flinch, slump",High
+Units and combat,Projector,enemy_projector.fbx,Set the projector on a fixed tripod. Its head swivels and the lens brightens before a shot.,3D enemy,"Scan, aim, charge, fire, flinch, fold",High
+Units and combat,Blaster bolt,fx_playerbolt.prefab,Use a short blue streak with a white tip for the maintenance robot's shot.,Projectile,"Travel loop, expire",High
+Units and combat,Enemy bolt,fx_enemybolt.prefab,Use a round orange pulse for TV and projector fire. The pulse must stay visible after its shooter disappears.,Projectile,"Pulse in flight, expire",High
+Units and combat,Damage sparks,fx_hitsparks.prefab,Burst a few white sparks outward at the exact point an enemy takes damage.,Hit effect,Burst once,High
+Units and combat,Defeat smoke,fx_defeat.prefab,Release one small puff at the feet so the player can still see the machine collapse.,Defeat effect,"Expand, dissipate",Medium
+Units and combat,Enemy fade,mat_enemyfade.mat,Use one shared fade control on each enemy's casing and lights so no glowing parts linger.,3D material,Opacity to zero during defeat,High
+"Routing, rewards and interface",Route stroke,ui_route.png,Draw a narrow turquoise strip along the player's drag path. Dark edges keep it visible over tile.,Route graphic,"Grow with drag, shorten behind robot",High
+"Routing, rewards and interface",Route arrow,ui_arrow.png,Repeat an open chevron on the path with its point facing the direction of travel.,Route graphic,Appear along route,High
+"Routing, rewards and interface",Destination ring,ui_endpoint.png,Place a hollow ring where the drag ends so players can see exactly where the robot will stop.,Route graphic,"Pulse, fade on arrival",Medium
+"Routing, rewards and interface",Enemy health bar,ui_health.png,Use a dark trough and bright fill above the struck unit. Anchor the fill to the left.,World UI,"Show on damage, shrink fill, fade quickly",High
+"Routing, rewards and interface",Gold token,ui_gold.png,Stamp a coin with a square hole. Reuse the same icon beside the Gold total.,Reward icon,Fly from enemy to Gold counter,High
+"Routing, rewards and interface",XP token,ui_xp.png,Mark a blue diamond with XP. Keep the letters legible at the HUD size.,Reward icon,Fly from enemy to XP counter,High
+"Routing, rewards and interface",Counter backing,ui_counter.png,"Use the same dark rounded plate twice, with room for an icon and changing digits.",HUD panel,Static,High
+"Routing, rewards and interface",Reward sparkle,fx_reward.prefab,Flash at the receiving counter when its token arrives so the player knows which total changed.,Reward effect,Flash once,Medium
+"Routing, rewards and interface",Menu panel,ui_panel.png,"Frame start, pause and end screens with one cream panel styled like a motel registration card.",Menu UI,Static,Medium
+"Routing, rewards and interface",Menu button,ui_button.png,Use one blank turquoise button for each menu action. Leave room for live text.,Menu UI,"Idle, focus, press",Medium
+"Routing, rewards and interface",Motel wordmark,ui_wordmark.png,Letter Motel Machines like a roadside vacancy sign for the start screen.,Title art,Static,Low

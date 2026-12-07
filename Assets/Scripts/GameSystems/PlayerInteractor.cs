@@ -14,13 +14,15 @@ public class PlayerInteractor : MonoBehaviour
         if (!viewCamera) viewCamera = Camera.main;
         if (!inventory) inventory = GetComponentInParent<GameInventory>();
         focused = null;
+        if (Time.timeScale == 0 || GameHUDVisibility.RoofShotActive) { if (promptText) promptText.enabled = false; return; }
         if (viewCamera)
         {
-            int hitCount = Physics.RaycastNonAlloc(viewCamera.transform.position, viewCamera.transform.forward, interactionHits, distance);
+            int hitCount = Physics.RaycastNonAlloc(viewCamera.transform.position, viewCamera.transform.forward, interactionHits, distance, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Collide);
             float nearest = float.PositiveInfinity;
             for (int i = 0; i < hitCount; i++)
             {
                 var candidate = interactionHits[i].collider.GetComponentInParent<IGameInteractable>();
+                if (candidate is Behaviour behaviour && !behaviour.isActiveAndEnabled) continue;
                 if (candidate == null || interactionHits[i].distance >= nearest) continue;
                 focused = candidate;
                 nearest = interactionHits[i].distance;

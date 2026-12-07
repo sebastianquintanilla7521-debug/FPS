@@ -7,8 +7,13 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: WoodPanelingTexture
+    second: {fileID: 2100000, guid: 37a05ca234651b2459eaa1d4773953f3, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: Carpet
-    second: {fileID: 2100000, guid: fbb136f7620907540bb22eaee2268788, type: 2}
+    second: {fileID: 2100000, guid: 212fe2c55768bf34897bd36fef29df76, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

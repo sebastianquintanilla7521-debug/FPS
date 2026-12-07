@@ -93,6 +93,7 @@ public class LinkedRoomDoorway : MonoBehaviour, IGameInteractable, IBlockedGameI
     {
         if(requiresKey&&!unlocked)unlocked=true;
         open=!open;
+        GameAudioDirector.Play(open ? GameAudioCue.DoorOpen : GameAudioCue.DoorClose, transform.position);
         if(open&&pushPlayerThroughOnOpen&&PortalAllowed()&&linkedDoorway&&forcedPushRoutine==null)forcedPushRoutine=StartCoroutine(ForcePlayerThrough());
     }
     public void OnBlockedInteract(GameInventory bag){if(nightLocked&&!string.IsNullOrWhiteSpace(nightLockResponse)&&GameObjectiveSystem.Instance)GameObjectiveSystem.Instance.ShowSubtitle(nightLockResponse,3f);}

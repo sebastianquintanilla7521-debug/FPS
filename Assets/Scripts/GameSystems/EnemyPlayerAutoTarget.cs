@@ -6,7 +6,6 @@ using UnityEngine;
 public sealed class EnemyPlayerAutoTarget : MonoBehaviour
 {
     [SerializeField] string playerTag = "Player";
-    [SerializeField, Min(0f)] float chaseRange = 30f;
     [SerializeField, Min(.1f)] float retryInterval = .5f;
 
     EnemyAI enemyAI;
@@ -37,7 +36,6 @@ public sealed class EnemyPlayerAutoTarget : MonoBehaviour
         if (!player) return;
 
         currentTarget = player.transform;
-        enemyAI.SetChaseRange(chaseRange);
         enemyAI.SetTarget(currentTarget);
     }
 }

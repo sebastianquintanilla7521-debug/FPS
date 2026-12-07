@@ -76,7 +76,6 @@ public static class CombatPrefabBuilder
             if (!autoTarget) autoTarget = root.AddComponent<EnemyPlayerAutoTarget>();
             var serialized = new SerializedObject(autoTarget);
             serialized.FindProperty("playerTag").stringValue = "Player";
-            serialized.FindProperty("chaseRange").floatValue = 30f;
             serialized.FindProperty("retryInterval").floatValue = .5f;
             serialized.ApplyModifiedPropertiesWithoutUndo();
 

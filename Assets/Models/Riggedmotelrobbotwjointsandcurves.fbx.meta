@@ -3,7 +3,12 @@ guid: b07a933fe2a2e4a49b0d0334a158d857
 ModelImporter:
   serializedVersion: 24501
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Robot_Basemesh
+    second: {fileID: 2100000, guid: da1cc269210331b4ba8a1a925f184004, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

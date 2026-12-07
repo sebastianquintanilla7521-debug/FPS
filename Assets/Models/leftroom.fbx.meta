@@ -3,7 +3,32 @@ guid: d7ca46df96dd43342a95c70b2194ccf7
 ModelImporter:
   serializedVersion: 24501
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Uvtestgrid
+    second: {fileID: 2100000, guid: 2314a5f4d7039be4cb2f9f0004172e22, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Closetpole
+    second: {fileID: 2100000, guid: 21de53ed31374bc9b71cd638fa806e91, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Shelving
+    second: {fileID: 2100000, guid: a3b744e8472a41eea4ed51b4dc2590bd, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: molding1
+    second: {fileID: 2100000, guid: e9ff1b4e8682c724f9ea5b64ea95858b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: pasted__glass1
+    second: {fileID: 2100000, guid: 829b591ab18f460a9dce8ca9b9b6605d, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

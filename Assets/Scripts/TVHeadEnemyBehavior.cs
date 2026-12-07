@@ -81,7 +81,25 @@ public class TVHeadEnemyBehavior : MonoBehaviour
     bool preserveAnimatorStateOnDisable;
     TVHeadAnimationTuning animationTuning;
 
+    AudioSource staticNoise;
     void Awake() { Initialize(); }
+    void LateUpdateAudio()
+    {
+        var audio = GameAudioDirector.Instance;
+        if (!audio || !audio.Sounds || Time.timeScale == 0) return;
+        if (!staticNoise)
+        {
+            staticNoise = gameObject.AddComponent<AudioSource>();
+            staticNoise.clip = audio.Sounds.tvIdle;
+            staticNoise.loop = true;
+            staticNoise.spatialBlend = 1f;
+            staticNoise.volume = .28f;
+            staticNoise.maxDistance = 14f;
+            staticNoise.rolloffMode = AudioRolloffMode.Linear;
+        }
+        if (!staticNoise.isPlaying) staticNoise.Play();
+        if (State == BehaviorState.Chasing || State == BehaviorState.Attacking) audio.Pursuit();
+    }
 
     void Initialize()
     {
@@ -301,6 +319,7 @@ public class TVHeadEnemyBehavior : MonoBehaviour
 
     void ChooseAttack(Transform target)
     {
+        GameAudioDirector.Play(GameAudioCue.TVAttack, transform.position);
         float side = Vector3.Dot(target.position - transform.position, transform.right);
         if (Mathf.Abs(side) > attackSideDeadZone)
             attackSide = side < 0f ? -1 : 1;
@@ -411,6 +430,7 @@ public class TVHeadEnemyBehavior : MonoBehaviour
 
     void LateUpdate()
     {
+        LateUpdateAudio();
         if (!initialized || visual == null || hips == null) return;
         if (Time.time < headingTransferEndsAt)
         {
@@ -439,6 +459,7 @@ public class TVHeadEnemyBehavior : MonoBehaviour
 
     void OnDisable()
     {
+        if (staticNoise) staticNoise.Stop();
         if (!initialized) return;
         if (directMovement) directMovement.enabled = false;
         StopNavigation();

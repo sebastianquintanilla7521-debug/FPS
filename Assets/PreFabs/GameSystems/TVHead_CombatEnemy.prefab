@@ -1384,7 +1384,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyAI
   target: {fileID: 0}
-  chaseRange: 5
+  chaseRange: 10
   attackDamage: 15
   attackCooldown: 1.25
 --- !u!114 &8531153649706712798
@@ -1399,7 +1399,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 96ded3a6c759ce6408faaba4dd62a84a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TVHeadEnemyBehavior
-  loseRange: 12
+  loseRange: 24
   searchDuration: 60
   searchRadius: 6
   searchSpeed: 1.2
@@ -1496,6 +1496,7 @@ MonoBehaviour:
   maxHealth: 200
   batteryDropChance: 0.35
   batteryPickupPrefab: {fileID: 3137352649737736219, guid: 1d01e05cfb86813469936827b3b91b70, type: 3}
+  shotgunAmmoPickupPrefab: {fileID: 0}
 --- !u!114 &1718704865073201515
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1540,6 +1541,7 @@ MonoBehaviour:
   hitFromBackClip: {fileID: 7400000, guid: a1a2dc0856d7e6f42975ffcc7cb9b93f, type: 2}
   fallForwardState: DeathForward
   fallBackwardState: DeathBackward
+  deathHangTime: 0.25
   deathBlendDuration: 0.25
   deathClipStartTime: 1
 --- !u!82 &2468959425358133601
@@ -1671,7 +1673,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyPlayerAutoTarget
   playerTag: Player
-  chaseRange: 30
   retryInterval: 0.5
 --- !u!114 &880386917011327189
 MonoBehaviour:

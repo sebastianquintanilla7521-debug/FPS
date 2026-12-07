@@ -3,7 +3,12 @@ guid: 134765a64997a79408269aeeda4de9ec
 ModelImporter:
   serializedVersion: 24501
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Uvtestgrid
+    second: {fileID: 2100000, guid: 99f57a0fa4e0e4149b45d665113047bd, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

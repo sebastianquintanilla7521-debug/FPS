@@ -48,7 +48,9 @@ public sealed class StoryActionTrigger : MonoBehaviour, IGameInteractable
     public void Interact(GameInventory inventory)
     {
         if (!CanInteract(inventory)) return;
-        Run(inventory ? inventory.transform.root : transform.root);
+        Transform actor = inventory ? inventory.transform.root : transform.root;
+        if (TryGetComponent<SinkWashSequence>(out var wash)) wash.Play(inventory, () => Run(actor));
+        else Run(actor);
     }
 
     void OnTriggerEnter(Collider other)

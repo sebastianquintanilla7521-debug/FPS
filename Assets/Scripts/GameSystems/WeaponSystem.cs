@@ -24,9 +24,11 @@ public class WeaponSystem : MonoBehaviour
     [SerializeField, Range(1, 16)] int shotgunPellets = 6;
     [Header("Shotgun Damage")][SerializeField, Min(1)] int shotgunBodyDamagePerShell = 80;
     [SerializeField, Min(1)] int shotgunHeadshotDamagePerShell = 120;
-    [SerializeField, Range(0, 30)] float shotgunSpreadDegrees = 8f;
+    [SerializeField, Range(0, 30)] float shotgunSpreadDegrees = 4f;
     [SerializeField, Min(1)] int shotgunMagazineSize = 8;
     int shotgunReserve;
+    float shotgunHitUntil;
+    ParticleSystem impactParticles;
     [SerializeField, Min(.05f)] float shellInsertSeconds = .32f;
     [Header("Scope")][SerializeField] float scopedFov = 25f, scopeTransitionSpeed = 8f;
 
@@ -38,6 +40,7 @@ public class WeaponSystem : MonoBehaviour
     Coroutine reloadRoutine;
     Vector3 pistolHipPosition;
     Transform shotgunVisual;
+    SimpleFpsMotor motor;
 
     public int ShotgunLoaded => shotgunAmmo;
     public int ShotgunReserve => shotgunReserve;
@@ -48,6 +51,7 @@ public class WeaponSystem : MonoBehaviour
 
     void Awake()
     {
+        motor = GetComponentInParent<SimpleFpsMotor>();
         if (!playerCamera) playerCamera = GetComponentInChildren<Camera>();
         if (playerCamera) baseFov = playerCamera.fieldOfView;
         if (!muzzleFlash && playerCamera) muzzleFlash = playerCamera.GetComponentInChildren<Light>();
@@ -61,8 +65,13 @@ public class WeaponSystem : MonoBehaviour
 
     void Update()
     {
-        if (Time.timeScale <= 0) return;
+        if (Time.timeScale <= 0 || GameHUDVisibility.RoofShotActive) return;
         if (!playerCamera) playerCamera = Camera.main;
+        if (GameHUDVisibility.PhoneShotActive && motor && playerCamera)
+        {
+            playerCamera.fieldOfView = baseFov * (1f - .16f * motor.PhoneZoom);
+            return;
+        }
         if (GameBindings.Pressed(GameBindings.Weapon1) && ownsPistol) Select(WeaponSlot.Pistol);
         if (GameBindings.Pressed(GameBindings.Weapon2)) Select(WeaponSlot.Shotgun);
         if (Mouse.current != null && Mouse.current.scroll.ReadValue().y != 0) Select(selected == WeaponSlot.Pistol ? WeaponSlot.Shotgun : WeaponSlot.Pistol);
@@ -122,20 +131,38 @@ public class WeaponSystem : MonoBehaviour
         {
             if (shotgunAmmo <= 0) return;
             nextShot = Time.time + shotgunFireDelay; shotgunAmmo--;
-            GameAudioDirector.Play(GameAudioCue.PlayerShot, playerCamera.transform.position);
+            GameAudioDirector.Play(GameAudioCue.ShotgunFire, playerCamera.transform.position);
             if (shotgunView) shotgunView.PlayFireRecoil();
             if (shotgunView) shotgunView.PlayMuzzleFlash();
             var hitTargets = new Dictionary<EnemyHealth, bool>();
             var hitDestructibles = new HashSet<GeneratedDestructible>();
+            var giant = RooftopGiant.Current;
+            bool bossInFight = giant && giant.CanTakeShot;
+            int bossPellets = 0;
+            float traceRange = bossInFight ? Mathf.Max(shotgunMaxRange, 100f) : shotgunMaxRange;
+            float patternAngle = Random.Range(0f, Mathf.PI * 2f);
+            float coneRadius = Mathf.Tan(shotgunSpreadDegrees * Mathf.Deg2Rad);
             for (int i = 0; i < shotgunPellets; i++)
             {
-                Vector2 spread = Random.insideUnitCircle * Mathf.Tan(shotgunSpreadDegrees * Mathf.Deg2Rad);
+                // Keep the center pellet on the sight and distribute the rest around it.
+                float angle = patternAngle + (i - 1) * Mathf.PI * 2f / Mathf.Max(1, shotgunPellets - 1);
+                float radius = i == 0 ? 0f : coneRadius * Random.Range(.65f, 1f);
+                Vector2 spread = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * radius;
                 Vector3 direction = (playerCamera.transform.forward + playerCamera.transform.right * spread.x + playerCamera.transform.up * spread.y).normalized;
                 Vector3 visualEnd = playerCamera.transform.position + direction * shotgunMaxRange;
-                if (Physics.Raycast(playerCamera.transform.position, direction, out var hit, shotgunMaxRange, ~0, QueryTriggerInteraction.Ignore))
+                var ray = new Ray(playerCamera.transform.position, direction);
+                bool obstruction = Physics.Raycast(ray, out var hit, traceRange, ~0, QueryTriggerInteraction.Ignore);
+                if (bossInFight && giant.TraceShot(ray, obstruction ? hit.distance : traceRange, out var bossHit))
+                {
+                    visualEnd = bossHit.point;
+                    ShowImpact(bossHit, true);
+                    bossPellets++;
+                }
+                else if (obstruction && hit.distance <= shotgunMaxRange)
                 {
                     visualEnd = hit.point;
                     var enemy = hit.collider.GetComponentInParent<EnemyHealth>();
+                    ShowImpact(hit, enemy);
                     if (enemy)
                     {
                         bool headshot = IsHeadshot(hit.collider, enemy, hit.point);
@@ -152,15 +179,68 @@ public class WeaponSystem : MonoBehaviour
                 }
                 if (shotgunView) shotgunView.ShowPelletVisual(visualEnd);
             }
+            if (bossPellets > 0)
+            {
+                shotgunHitUntil = Time.time + .19f;
+                giant.TakeShell((float)bossPellets / shotgunPellets);
+                if (!giant.CanTakeShot && shotgunView && shotgunView.AmmoScreen) shotgunView.AmmoScreen.ShowKillReaction();
+            }
             // Resolve one damage event per enemy per shell so pellet overlap cannot one-shot targets.
             foreach (var target in hitTargets)
-                if (target.Key) target.Key.Damage(target.Value ? shotgunHeadshotDamagePerShell : shotgunBodyDamagePerShell, playerCamera.transform.position);
+            {
+                EnemyHealth enemy = target.Key;
+                if (!enemy || enemy.Current <= 0) continue;
+                shotgunHitUntil = Time.time + .19f;
+                Vector3 away = Vector3.ProjectOnPlane(enemy.transform.position - playerCamera.transform.position, Vector3.up).normalized;
+                if (enemy.TryGetComponent<UnityEngine.AI.NavMeshAgent>(out var agent) && agent.isActiveAndEnabled && agent.isOnNavMesh)
+                    agent.Move(away * .12f);
+                else if (enemy.TryGetComponent<CharacterController>(out var body) && body.enabled)
+                    body.Move(away * .12f);
+                enemy.Damage(target.Value ? shotgunHeadshotDamagePerShell : shotgunBodyDamagePerShell, playerCamera.transform.position);
+                if (enemy.Current <= 0 && shotgunView && shotgunView.AmmoScreen)
+                    shotgunView.AmmoScreen.ShowKillReaction();
+            }
             foreach (var target in hitDestructibles) if (target) target.Damage(shotgunBodyDamagePerShell, target.transform.position);
             if (shotgunView) shotgunView.EjectShell();
             if (shotgunView) shotgunView.UpdateAmmo(shotgunAmmo, shotgunReserve);
         }
         if (selected == WeaponSlot.Pistol && muzzleFlash) StartCoroutine(FlashMuzzle());
         RefreshAmmoText();
+    }
+
+    void ShowImpact(RaycastHit hit, bool enemy)
+    {
+        if (!impactParticles)
+        {
+            var effect = new GameObject("Shotgun impacts");
+            effect.transform.SetParent(transform, false);
+            impactParticles = effect.AddComponent<ParticleSystem>();
+            impactParticles.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            var main = impactParticles.main;
+            main.simulationSpace = ParticleSystemSimulationSpace.World;
+            main.gravityModifier = .65f;
+            main.maxParticles = 120;
+            var emission = impactParticles.emission;
+            emission.enabled = false;
+            var shape = impactParticles.shape;
+            shape.enabled = false;
+            var renderer = effect.GetComponent<ParticleSystemRenderer>();
+            renderer.renderMode = ParticleSystemRenderMode.Stretch;
+            renderer.lengthScale = 1.6f;
+            renderer.velocityScale = .025f;
+            renderer.sharedMaterial = Resources.Load<Material>("ShotgunImpact");
+            impactParticles.Play();
+        }
+        var particle = new ParticleSystem.EmitParams();
+        particle.position = hit.point + hit.normal * .018f;
+        particle.startColor = enemy ? new Color(1f, .55f, .18f) : new Color(.78f, .76f, .67f);
+        for (int i = 0; i < (enemy ? 5 : 3); i++)
+        {
+            particle.velocity = (hit.normal + Random.insideUnitSphere * .85f) * Random.Range(.75f, 2.4f);
+            particle.startSize = Random.Range(.012f, .032f);
+            particle.startLifetime = Random.Range(.12f, .23f);
+            impactParticles.Emit(particle, 1);
+        }
     }
 
     static bool IsHeadshot(Collider collider, EnemyHealth enemy, Vector3 hitPoint)
@@ -194,7 +274,7 @@ public class WeaponSystem : MonoBehaviour
         {
             int amount = Mathf.Min(pistolMagazineSize - pistolAmmo, pistolReserve); pistolAmmo += amount; pistolReserve -= amount; RefreshAmmoText();
         }
-        GameAudioDirector.Play(GameAudioCue.PlayerReload, transform.position);
+        GameAudioDirector.Play(selected == WeaponSlot.Shotgun ? GameAudioCue.ShotgunRack : GameAudioCue.PlayerReload, transform.position);
     }
 
     IEnumerator ReloadShotgun()
@@ -220,7 +300,7 @@ public class WeaponSystem : MonoBehaviour
         if (shotgunView) shotgunView.UpdateAmmo(shotgunAmmo, shotgunReserve);
         RefreshAmmoText();
     }
-    public void AcquireShotgun() { ownsShotgun = true; if (shotgunAmmo <= 0) shotgunAmmo = shotgunMagazineSize; if (shotgunView) shotgunView.UpdateAmmo(shotgunAmmo, shotgunReserve); Select(WeaponSlot.Shotgun); }
+    public void AcquireShotgun() { if (!ownsShotgun) shotgunReserve += shotgunMagazineSize * startingSpareMagazines; ownsShotgun = true; if (shotgunAmmo <= 0) shotgunAmmo = shotgunMagazineSize; if (shotgunView) shotgunView.UpdateAmmo(shotgunAmmo, shotgunReserve); Select(WeaponSlot.Shotgun); }
     public void AcquirePistol() { ownsPistol = true; if (pistolAmmo <= 0) pistolAmmo = pistolMagazineSize; Select(WeaponSlot.Pistol); }
     public void ResetForNewGame()
     {
@@ -230,8 +310,9 @@ public class WeaponSystem : MonoBehaviour
         scoped = false;
         scopeBlend = 0f;
         nextShot = 0f;
+        shotgunHitUntil = 0f;
         if (playerCamera) playerCamera.fieldOfView = baseFov;
-        RestoreLoadout(false, 0, 0, true, shotgunMagazineSize, shotgunMagazineSize * startingSpareMagazines);
+        RestoreLoadout(false, 0, 0, false, 0, 0);
     }
     public void RestoreLoadout(bool pistol, int pistolLoaded, int pistolAmmoReserve, bool shotgun, int shotgunLoaded, int shotgunAmmoReserve)
     {
@@ -247,11 +328,40 @@ public class WeaponSystem : MonoBehaviour
         RefreshAmmoText();
     }
     void RefreshAmmoText() { if (ammoText) ammoText.text = selected == WeaponSlot.Shotgun || !ownsPistol ? string.Empty : $"DRIVER  {pistolAmmo:00} / {pistolReserve:00}"; }
+    void DrawShotgunSight()
+    {
+        float x = Screen.width * .5f, y = Screen.height * .5f;
+        float radius = Screen.height * .5f * Mathf.Tan(shotgunSpreadDegrees * Mathf.Deg2Rad)
+            / Mathf.Tan(playerCamera.fieldOfView * .5f * Mathf.Deg2Rad);
+        Color previousColor = GUI.color;
+        GUI.color = new Color(1f, 1f, 1f, .75f);
+        var pixel = Texture2D.whiteTexture;
+        GUI.DrawTexture(new Rect(x - 1, y - 1, 2, 2), pixel);
+        GUI.DrawTexture(new Rect(x - radius - 5, y - 1, 5, 2), pixel);
+        GUI.DrawTexture(new Rect(x + radius, y - 1, 5, 2), pixel);
+        GUI.DrawTexture(new Rect(x - 1, y - radius - 5, 2, 5), pixel);
+        GUI.DrawTexture(new Rect(x - 1, y + radius, 2, 5), pixel);
+        if (Time.time < shotgunHitUntil)
+        {
+            var matrix = GUI.matrix;
+            GUIUtility.RotateAroundPivot(45f, new Vector2(x, y));
+            GUI.color = new Color(1f, .73f, .4f, Mathf.Clamp01((shotgunHitUntil - Time.time) * 10f));
+            GUI.DrawTexture(new Rect(x - 12, y - 1, 7, 2), pixel);
+            GUI.DrawTexture(new Rect(x + 5, y - 1, 7, 2), pixel);
+            GUI.DrawTexture(new Rect(x - 1, y - 12, 2, 7), pixel);
+            GUI.DrawTexture(new Rect(x - 1, y + 5, 2, 7), pixel);
+            GUI.matrix = matrix;
+        }
+        GUI.color = previousColor;
+    }
+
     void OnGUI()
     {
         if (Time.timeScale <= 0 || !GameHUDVisibility.Visible) return;
         var style = new GUIStyle(GUI.skin.label) { fontSize = scoped ? 30 : 22, alignment = TextAnchor.MiddleCenter };
-        GUI.Label(new Rect(Screen.width / 2 - 24, Screen.height / 2 - 24, 48, 48), scoped ? "⊕" : "+", style);
+        if (selected == WeaponSlot.Shotgun && ownsShotgun && playerCamera)
+            DrawShotgunSight();
+        else GUI.Label(new Rect(Screen.width / 2 - 24, Screen.height / 2 - 24, 48, 48), scoped ? "⊕" : "+", style);
         if (selected == WeaponSlot.Pistol && ownsPistol)
         {
             string ammo = $"DRIVER  {pistolAmmo:00} / {pistolReserve:00}";

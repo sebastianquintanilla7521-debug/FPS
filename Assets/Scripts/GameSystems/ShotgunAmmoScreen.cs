@@ -31,7 +31,11 @@ public class ShotgunAmmoScreen : MonoBehaviour
 
     void OnEnable()
     {
-        if (Application.isPlaying) InitializeRuntimeDisplay();
+        if (Application.isPlaying)
+        {
+            flashlight = GetComponentInParent<FlashlightSystem>();
+            InitializeRuntimeDisplay();
+        }
         else RefreshEditorPreview();
     }
 
@@ -67,8 +71,9 @@ public class ShotgunAmmoScreen : MonoBehaviour
         if (materialIndex < 0) { Debug.LogWarning("ShotgunAmmoScreen could not find the dedicated screen material.", this); return; }
         screenMaterial = materials[materialIndex];
         EnsureTexture();
+        if (screenMaterial.HasProperty("_BaseMap")) screenMaterial.SetTexture("_BaseMap", displayTexture);
         if (screenMaterial.HasProperty("_EmissionMap")) screenMaterial.SetTexture("_EmissionMap", displayTexture);
-        if (screenMaterial.HasProperty("_EmissionColor")) screenMaterial.SetColor("_EmissionColor", Color.white);
+        // Preserve the material's HDR tint when replacing the emissive texture.
         screenMaterial.EnableKeyword("_EMISSION");
         runtimeMaterialReady = true;
         DrawAmmoTexture(shownLoaded < 0 ? 8 : shownLoaded, shownReserve < 0 ? 24 : shownReserve);
@@ -121,30 +126,85 @@ public class ShotgunAmmoScreen : MonoBehaviour
         DrawAmmoTexture(loaded, reserve);
     }
 
+    FlashlightSystem flashlight;
+    bool showFlashlightHint;
+    bool showingSmile;
+    float smileUntil;
+
+    public void ShowKillReaction()
+    {
+        showingSmile = true;
+        smileUntil = Time.time + .85f;
+        RedrawRuntime();
+    }
+
+    void Update()
+    {
+        if (!Application.isPlaying) return;
+        bool hint = PoolRoomLighting.IsDark && flashlight && flashlight.IsOwned && flashlight.Charge > 0 && !flashlight.IsOn;
+        bool smileEnded = showingSmile && Time.time >= smileUntil;
+        if (hint == showFlashlightHint && !smileEnded) return;
+        showFlashlightHint = hint;
+        if (smileEnded) showingSmile = false;
+        RedrawRuntime();
+    }
+
+    void RedrawRuntime()
+    {
+        if (runtimeMaterialReady) DrawAmmoTexture(shownLoaded, shownReserve);
+    }
+
     void DrawAmmoTexture(int loaded, int reserve)
     {
         EnsureTexture();
         var pixels = new Color32[Size * Size]; for (int i = 0; i < pixels.Length; i++) pixels[i] = backgroundColor;
         string text = loaded.ToString("00") + "/" + reserve.ToString("00");
-        int charW = 5 * glyphScale, gap = glyphScale;
-        int totalWidth = text.Length * charW + (text.Length - 1) * gap;
-        int width = Mathf.RoundToInt(uvDisplayRect.width * Size), height = Mathf.RoundToInt(uvDisplayRect.height * Size);
-        int x = Mathf.RoundToInt(uvDisplayRect.x * Size) + (width - totalWidth) / 2;
-        int y = Mathf.RoundToInt(uvDisplayRect.y * Size) + (height - 7 * glyphScale) / 2;
-        foreach (char c in text) { DrawGlyph(pixels, c, x, y); x += charW + gap; }
+        int width = Mathf.RoundToInt(uvDisplayRect.width * Size);
+        int height = Mathf.RoundToInt(uvDisplayRect.height * Size);
+        int centerX = Mathf.RoundToInt(uvDisplayRect.center.x * Size);
+        int centerY = Mathf.RoundToInt(uvDisplayRect.center.y * Size);
+        Color32 amber = new Color32(255, 176, 70, 255);
+        if (showFlashlightHint)
+        {
+            string key = GameBindings.Label(GameBindings.Flashlight).ToUpperInvariant();
+            DrawRow(pixels, "PRESS " + key, centerX, centerY + height / 5, width, glyphScale, amber);
+            DrawRow(pixels, "FOR FLASHLIGHT", centerX, centerY - height / 5, width, glyphScale, displayColor);
+        }
+        else if (showingSmile)
+            DrawRow(pixels, ")", centerX, centerY, width, Mathf.Max(1, height / 8), displayColor);
+        else if (loaded == 0)
+        {
+            string prompt = reserve > 0 ? GameBindings.Label(GameBindings.Reload).ToUpperInvariant() + " TO RELOAD" : "OUT OF AMMO";
+            DrawRow(pixels, prompt, centerX, centerY, width, glyphScale, amber);
+        }
+        else
+            DrawRow(pixels, text, centerX, centerY, width, glyphScale, loaded <= 2 ? amber : displayColor);
         displayTexture.SetPixels32(pixels); displayTexture.Apply(false, false); hasDrawn = true;
     }
 
-    void DrawGlyph(Color32[] pixels, char c, int x, int y)
+    void DrawRow(Color32[] pixels, string text, int centerX, int centerY, int width, int requestedScale, Color32 tint)
+    {
+        if (text.Length == 0) return;
+        int cells = text.Length * 6 - 1;
+        int scale = Mathf.Clamp(width / cells, 1, requestedScale);
+        int x = centerX - cells * scale / 2;
+        foreach (char c in text)
+        {
+            DrawGlyph(pixels, c, x, centerY - 7 * scale / 2, scale, tint);
+            x += 6 * scale;
+        }
+    }
+
+    void DrawGlyph(Color32[] pixels, char c, int x, int y, int scale, Color32 tint)
     {
         string[] rows = Glyph(c);
         for (int row = 0; row < 7; row++) for (int col = 0; col < 5; col++)
         {
             if (rows[row][col] != '1') continue;
-            for (int yy = 0; yy < glyphScale; yy++) for (int xx = 0; xx < glyphScale; xx++)
+            for (int yy = 0; yy < scale; yy++) for (int xx = 0; xx < scale; xx++)
             {
-                int px = x + col * glyphScale + xx, py = y + (6 - row) * glyphScale + yy;
-                if (px >= 0 && px < Size && py >= 0 && py < Size) pixels[py * Size + px] = displayColor;
+                int px = x + col * scale + xx, py = y + (6 - row) * scale + yy;
+                if (px >= 0 && px < Size && py >= 0 && py < Size) pixels[py * Size + px] = tint;
             }
         }
     }
@@ -153,6 +213,33 @@ public class ShotgunAmmoScreen : MonoBehaviour
     {
         switch (c)
         {
+            case 'A': return new[] { "01110", "10001", "10001", "11111", "10001", "10001", "10001" };
+            case 'B': return new[] { "11110", "10001", "10001", "11110", "10001", "10001", "11110" };
+            case 'C': return new[] { "01111", "10000", "10000", "10000", "10000", "10000", "01111" };
+            case 'D': return new[] { "11110", "10001", "10001", "10001", "10001", "10001", "11110" };
+            case 'E': return new[] { "11111", "10000", "10000", "11110", "10000", "10000", "11111" };
+            case 'F': return new[] { "11111", "10000", "10000", "11110", "10000", "10000", "10000" };
+            case 'G': return new[] { "01111", "10000", "10000", "10011", "10001", "10001", "01111" };
+            case 'H': return new[] { "10001", "10001", "10001", "11111", "10001", "10001", "10001" };
+            case 'I': return new[] { "01110", "00100", "00100", "00100", "00100", "00100", "01110" };
+            case 'J': return new[] { "00001", "00001", "00001", "00001", "10001", "10001", "01110" };
+            case 'K': return new[] { "10001", "10010", "10100", "11000", "10100", "10010", "10001" };
+            case 'L': return new[] { "10000", "10000", "10000", "10000", "10000", "10000", "11111" };
+            case 'M': return new[] { "10001", "11011", "10101", "10101", "10001", "10001", "10001" };
+            case 'N': return new[] { "10001", "11001", "11001", "10101", "10011", "10011", "10001" };
+            case 'O': return new[] { "01110", "10001", "10001", "10001", "10001", "10001", "01110" };
+            case 'P': return new[] { "11110", "10001", "10001", "11110", "10000", "10000", "10000" };
+            case 'Q': return new[] { "01110", "10001", "10001", "10001", "10101", "10010", "01101" };
+            case 'R': return new[] { "11110", "10001", "10001", "11110", "10100", "10010", "10001" };
+            case 'S': return new[] { "01111", "10000", "10000", "01110", "00001", "00001", "11110" };
+            case 'T': return new[] { "11111", "00100", "00100", "00100", "00100", "00100", "00100" };
+            case 'U': return new[] { "10001", "10001", "10001", "10001", "10001", "10001", "01110" };
+            case 'V': return new[] { "10001", "10001", "10001", "10001", "10001", "01010", "00100" };
+            case 'W': return new[] { "10001", "10001", "10001", "10101", "10101", "10101", "01010" };
+            case 'X': return new[] { "10001", "10001", "01010", "00100", "01010", "10001", "10001" };
+            case 'Y': return new[] { "10001", "10001", "01010", "00100", "00100", "00100", "00100" };
+            case 'Z': return new[] { "11111", "00001", "00010", "00100", "01000", "10000", "11111" };
+            case ')': return new[] { "01010", "01010", "00000", "00000", "10001", "10001", "01110" };
             case '0': return new[] { "01110", "10001", "10011", "10101", "11001", "10001", "01110" };
             case '1': return new[] { "00100", "01100", "00100", "00100", "00100", "00100", "01110" };
             case '2': return new[] { "01110", "10001", "00001", "00010", "00100", "01000", "11111" };

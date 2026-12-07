@@ -96,6 +96,12 @@ public class ShotgunWeaponView : MonoBehaviour
     public void PlayMuzzleFlash()
     {
         if (!muzzlePoint || !muzzleFlashLight) return;
+        for (int i = 0; i < 5; i++)
+        {
+            Vector3 direction = (muzzlePoint.forward + Random.insideUnitSphere * .65f).normalized;
+            Vector3 end = muzzlePoint.position + direction * Random.Range(.22f, .52f);
+            ShotgunPelletVisual.Spawn(muzzlePoint.position, end, 3.8f, .012f, .085f);
+        }
         muzzleFlashLight.transform.position = muzzlePoint.position;
         muzzleFlashLight.transform.rotation = muzzlePoint.rotation;
         muzzleFlashLight.color = muzzleFlashColor;

@@ -22,16 +22,16 @@ public sealed class MotelSleepSequence : MonoBehaviour, IGameInteractable
     bool busy;
     float blackAlpha;
 
-    public string Prompt => HasWashedFace() ? "Go to sleep" : "Try to sleep";
-    public bool CanInteract(GameInventory inventory) => !busy;
+    public string Prompt => ObjectiveComplete(washObjectiveId) ? "Go to sleep" : "Try to sleep";
+    public bool CanInteract(GameInventory inventory) => !busy && !ObjectiveComplete(sleepObjectiveId);
 
     void Reset() { var c = GetComponent<Collider>(); if (c) c.isTrigger = true; }
     void Awake() { if (!dayNightCycle) dayNightCycle = MotelDayNightCycle.Instance; }
     public void Interact(GameInventory inventory)
     {
-        if (busy) return;
+        if (!CanInteract(inventory)) return;
         var player = inventory ? inventory.transform.root : GameObject.FindGameObjectWithTag("Player")?.transform;
-        if (!HasWashedFace())
+        if (!ObjectiveComplete(washObjectiveId))
         {
             if (GameObjectiveSystem.Instance) GameObjectiveSystem.Instance.ShowSubtitle(washFirstResponse, 3f);
             return;
@@ -68,12 +68,15 @@ public sealed class MotelSleepSequence : MonoBehaviour, IGameInteractable
         }
         yield return Fade(0f, 1f);
 
-        if (wakeUpPoint)
+        if (wakeUpPoint && motor)
+            motor.Teleport(wakeUpPoint.position, wakeUpPoint.rotation);
+        else if (wakeUpPoint)
         {
             var controller = player.GetComponent<CharacterController>();
-            if (controller) controller.enabled = false;
+            bool restoreController = controller && controller.enabled;
+            if (restoreController) controller.enabled = false;
             player.SetPositionAndRotation(wakeUpPoint.position, wakeUpPoint.rotation);
-            if (controller) controller.enabled = true;
+            if (restoreController) controller.enabled = true;
         }
         if (camera)
         {
@@ -124,12 +127,12 @@ public sealed class MotelSleepSequence : MonoBehaviour, IGameInteractable
         blackAlpha = to;
     }
 
-    bool HasWashedFace()
+    static bool ObjectiveComplete(string id)
     {
         var system = GameObjectiveSystem.Instance;
         if (!system) return false;
         foreach (var objective in system.Objectives)
-            if (objective != null && objective.id == washObjectiveId) return objective.complete;
+            if (objective != null && objective.id == id) return objective.complete;
         return false;
     }
 
