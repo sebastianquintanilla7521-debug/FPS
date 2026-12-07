@@ -1275,12 +1275,10 @@ GameObject:
   - component: {fileID: 3285130237505472169}
   - component: {fileID: 4547691160392301423}
   - component: {fileID: 1718704865073201515}
-  - component: {fileID: 2774832443245997659}
   - component: {fileID: 969050559855033669}
   - component: {fileID: 2468959425358133601}
   - component: {fileID: 3650614004062138973}
   - component: {fileID: 8268984941529146166}
-  - component: {fileID: 880386917011327189}
   m_Layer: 0
   m_Name: TVHead_CombatEnemy
   m_TagString: Untagged
@@ -1417,9 +1415,6 @@ MonoBehaviour:
   searchStartExitFraction: 1
   searchMoveThreshold: 0.08
   turnClip: {fileID: 7400000, guid: c2401e2dde245b3469d76c735d2a7913, type: 2}
-  searchStartClip: {fileID: 7400000, guid: 5e84132260ef79b4997c15de05e692bf, type: 2}
-  leftAttackClip: {fileID: 7400000, guid: 21732f81b433cf741b6b250a080d3714, type: 2}
-  rightAttackClip: {fileID: 7400000, guid: bc8db3b4436fa6447aa51574da4e6a53, type: 2}
 --- !u!114 &1364663886193116332
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1493,7 +1488,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: aad22feb9088d59468708d3c49df9767, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyHealth
-  maxHealth: 200
+  maxHealth: 160
   batteryDropChance: 0.35
   batteryPickupPrefab: {fileID: 3137352649737736219, guid: 1d01e05cfb86813469936827b3b91b70, type: 3}
   shotgunAmmoPickupPrefab: {fileID: 0}
@@ -1511,20 +1506,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TVHeadScreenHealthDisplay
   health: {fileID: 4547691160392301423}
   screenRenderers: []
---- !u!114 &2774832443245997659
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4287143416840386952}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 6a3cdcd918da49c787ce3cd1955b2453, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::TVHeadHitboxSetup
-  headshotRadius: 0.32
-  headshotHeightFraction: 0.62
 --- !u!114 &969050559855033669
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1674,23 +1655,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EnemyPlayerAutoTarget
   playerTag: Player
   retryInterval: 0.5
---- !u!114 &880386917011327189
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4287143416840386952}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c1fe64b115414ea2a8a850c3558a8e02, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::TVHeadRagdoll
-  corpseLifetime: 8
-  maxDepenetrationVelocity: 0.25
-  impactImpulse: 2.5
-  downwardImpulse: 4
-  tumbleImpulse: 0.7
 --- !u!1 &4289591398372819625
 GameObject:
   m_ObjectHideFlags: 0

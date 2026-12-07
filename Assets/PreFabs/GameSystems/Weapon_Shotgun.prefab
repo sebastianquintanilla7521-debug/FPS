@@ -215,7 +215,6 @@ MonoBehaviour:
   fireTrigger: Fire
   reloadTrigger: Reload
   reloadCompleteTrigger: ReloadComplete
-  scopeBlendParameter: ScopeBlend
   walkSpeedForFullBlend: 4
   animatorDampTime: 0.12
 --- !u!95 &7229515568725122747

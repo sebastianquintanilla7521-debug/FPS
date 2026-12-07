@@ -296,7 +296,6 @@ MonoBehaviour:
     minimumPitch: 0.95
     maximumPitch: 1.05
     spatialBlend: 1
-  temporarySourcePoolLimit: 24
 --- !u!114 &8625389991845006918
 MonoBehaviour:
   m_ObjectHideFlags: 0

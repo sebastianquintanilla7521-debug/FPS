@@ -418,11 +418,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b4afd5769d2349fdb6753f4b253c7af8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RadioInteractable
-  recording: {fileID: 0}
-  transcript: They stepped out, but left your room key for you.
-  subtitleSeconds: 5
-  replayAllowed: 1
-  objectiveRelay: {fileID: 0}
   storySequence: {fileID: 7016685295131435609}
   audioOutput: {fileID: 156183872466060119}
 --- !u!1 &2078124920865732473

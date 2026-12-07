@@ -69,9 +69,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DrawerInteractable
   movingPart: {fileID: 0}
   modelDrawerPath: NightStand/Knob
-  motion: 0
   openOffset: {x: 0, y: 0, z: 0.53}
-  openEuler: {x: -75, y: 0, z: 0}
   moveSpeed: 3.5
   locked: 0
   requiredKeyId: RoomKey

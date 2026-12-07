@@ -84,7 +84,6 @@ MonoBehaviour:
   secondsBetweenActivations: 0.5
   interactionPrompt: Wash face
   onlyOnce: 1
-  saveAfterActivation: 0
   saveFlagId: RoomSinkUsed
 --- !u!1001 &804703180031826419
 PrefabInstance:
